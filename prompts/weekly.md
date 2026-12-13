@@ -6,7 +6,7 @@ Run once a week by the consolidation owner. This is where feedback becomes learn
 
 Follow `AGENTS.md`. Pull the diary. Read the last seven days of `memory/feedback/feedback.md`, journals and events.
 
-1. Look for patterns: the same correction twice, a job that keeps failing, a preference the owner keeps restating, a task type that always needs the same follow-up.
+1. Include the reviews agents left for each other this week. Look for patterns: the same correction twice, a job that keeps failing, a preference the owner keeps restating, a task type that always needs the same follow-up.
 2. For each pattern, add a `candidate` row to `memory/learnings/LEARNINGS.md` with its sources. No source, no candidate.
 3. Look at last week's candidates that got no answer. Ask about each one once more this week; if it was already asked twice, mark it `expired`. An expired learning is never acted on.
 4. If the last week seems to contradict a confirmed learning or a rule, do not change it. Add it as a question for the owner instead.

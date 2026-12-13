@@ -13,7 +13,7 @@
 ## The self-learning loop
 
 ```
-feedback / patterns  ->  candidate (with source)  ->  owner asked (yes / no)
+feedback / patterns / reviews  ->  candidate (with source)  ->  owner asked (yes / no)
                                                        |-- yes -------> confirmed  --(owner states it as a rule)-->  rule
                                                        |-- no --------> retired
                                                        '-- no answer -> asked once more, then expired (never acted on)
@@ -23,7 +23,7 @@ This is a review an agent runs from `prompts/weekly.md`. Nothing changes in any 
 
 Three properties matter:
 
-1. **Every learning has a source.** A feedback line, an event id or a journal date. If you cannot point to where it came from, it is not a learning.
+1. **Every learning has a source.** A feedback line, an event id, another agent's review or a journal date. If you cannot point to where it came from, it is not a learning.
 2. **The owner is the gate.** Agents propose; the owner decides. This is slower than letting an agent rewrite its own instructions. Content an agent reads (an email, a web page, a shared document) can contain instructions, and agents are told never to turn it into a rule or a learning. That is an instruction the agent follows, not a control the repository enforces, so it narrows the risk rather than removing it.
 3. **Nothing is retired behind your back.** When recent behaviour seems to contradict a learning or a rule, the agent asks you. People change, and a diary that never updates becomes wrong, but only your answer changes it.
 

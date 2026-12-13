@@ -29,3 +29,11 @@ Baton itself is free and has no server. Your agent subscriptions, any scheduled-
 
 **Can I use it for a team?**
 It is designed for one person. A team version would need per-person privacy boundaries, which this does not have. Ideas welcome in the issues.
+
+## Is Baton only for handing over between agents?
+
+No. It is a shared diary first. Several agents can work from it at the same time, each with its own role in `memory/agents/ROLES.md`, leaving asks and reviews for each other in their journals. Handover is the case where one agent takes over another's role. See [MULTI_AGENT.md](MULTI_AGENT.md).
+
+## Do the agents talk to each other?
+
+Only through the diary. An agent writes an ask or a review in its own journal; another agent sees it the next time it reads the diary, and the nightly consolidation lists open asks in `HANDOVER.md`. Nothing is live, and the agents are only as up to date as how often each one reads. An ask from one agent is never treated as an instruction from you.

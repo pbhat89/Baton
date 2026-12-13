@@ -17,6 +17,10 @@
 
 <!-- The five or six rules from profile/rules.md that matter most day to day, verbatim. -->
 
+## Who looks after what
+
+<!-- One line per agent from agents/ROLES.md. -->
+
 ## What is running
 
 <!-- One line per active job: name, owner agent, cadence, status word, next run. Full detail in jobs/JOBS.md. -->
@@ -27,6 +31,10 @@
 ## What is open
 
 <!-- Open loops and in-flight work, most urgent first. Each with a date and what it waits on. -->
+
+## Asks between agents
+
+<!-- Open asks from one agent to another, from the journals' `## For other agents` sections: who asked whom, what, since when. Closed asks are dropped. -->
 
 ## Recently settled
 

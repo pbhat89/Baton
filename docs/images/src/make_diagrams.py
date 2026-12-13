@@ -314,9 +314,48 @@ def cover():
         arrow(ax, (x - 15, 31.5), (x - 1, 31.5), color="#e8edf4", lw=2)
         arrow(ax, (x + 11, 31.5), (x + 18, 31.5), color="#e8edf4", lw=2)
     ax.text(8, 66, "Baton", fontsize=46, weight="bold", color="white", ha="left", va="center")
-    ax.text(8, 56, "A handover diary for personal AI agents, kept in a private repository you own",
+    ax.text(8, 56, "A shared diary for personal AI agents, kept in a private repository you own",
             fontsize=15, color="#c9d4e3", ha="left", va="center")
     save(fig, "cover.png")
+
+# ---------------------------------------------------------------------------
+def team():
+    fig, ax = canvas(16, 9.5, 160, 95)
+    title(ax, "Several agents, one shared diary",
+          "Example: each agent has a role, reads everything, and acts only on what it owns",
+          ymax=95)
+    # diary in the middle
+    box(ax, 48, 32, 62, 34, "", kind="memory", r=2.4, lw=2)
+    label(ax, 79, 62, "Your private diary (Git)", size=13, color=INK, weight="bold")
+    label(ax, 79, 57.5, "every agent reads all of it, and writes only its own notes", size=9.5)
+    rows = [("ROLES.md", "who looks after what"),
+            ("Profile, rules, learnings", "shared by every agent"),
+            ("Asks between agents", "one agent asks another"),
+            ("Each agent's own notes", "journals and events")]
+    for i, (a, b) in enumerate(rows):
+        y = 51.5 - i * 5.2
+        label(ax, 52, y, a, size=10.5, color=INK, ha="left")
+        label(ax, 106, y, b, size=9.5, ha="right")
+    agents = [
+        (4, 66, "Claude Duet", "role: coding tasks"),
+        (4, 18, "Dots", "role: travel and reminders"),
+        (120, 66, "Grokbot", "role: shopping and admin"),
+    ]
+    for x, y, n, r in agents:
+        box(ax, x, y, 34, 13, n, kind="agent", size=13, weight="bold", sub=r)
+    arrow(ax, (38, 72), (48, 60), rad=-0.15)
+    arrow(ax, (38, 25), (48, 38), rad=0.15)
+    arrow(ax, (120, 72), (110, 60), rad=0.15)
+    # review lane
+    box(ax, 116, 28, 42, 14, "Review lane", kind="consol", size=12, weight="bold",
+        sub="Grokbot suggests a fix\nto a Dots reminder")
+    box(ax, 116, 10, 42, 12, "Candidate learning", kind="owner", size=12, weight="bold",
+        sub="waits for your yes or no")
+    arrow(ax, (137, 28), (137, 22))
+    arrow(ax, (116, 35.5), (110, 38), rad=0.1)
+    label(ax, 80, 3, "Agents stay aligned only as often as each one reads the diary. "
+          "They coordinate through shared notes, not live.", size=10.5)
+    save(fig, "team.png")
 
 
 if __name__ == "__main__":
@@ -327,3 +366,4 @@ if __name__ == "__main__":
     install()
     silos()
     cover()
+    team()

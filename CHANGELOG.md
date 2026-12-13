@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.3.0 (2026-12-13)
+
+Baton is now framed as a shared diary that several agents work from at once. Handover is one way of using it.
+
+- **Roles.** New `memory/agents/ROLES.md` says which agent looks after which kind of work. Every agent reads everything and acts only within its role. `init` and `join` add the agent's role, in the owner's words.
+- **Asks between agents.** A new `## For other agents` section in each journal carries `ask`, `review` and `done` lines. The nightly consolidation lists open asks in `HANDOVER.md`. An ask from another agent is never treated as an instruction from the owner.
+- **Review lane.** A review becomes a candidate learning with the review as its source, and waits for the owner's yes like any other.
+- `HANDOVER.md` gains "Who looks after what" and "Asks between agents". `AGENTS.md` gains section 8, "Roles, asks and reviews" (later sections renumbered).
+- `baton.py check` warns when `ROLES.md` names an unregistered agent; `status` lists roles; `new-day` creates all four journal sections. Ten tests.
+- The example diary has roles, a review that became learning L3, and an open ask.
+- New diagram, `team.png`; the cover now says "shared diary".
+
 ## 0.2.0 (2026-12-13)
 
 Changes after an outside review of 0.1.0.

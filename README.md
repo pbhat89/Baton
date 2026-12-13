@@ -1,16 +1,16 @@
 # Baton
 
-**A portable memory for personal AI agents that remembers you and learns with you.** Copy it into a private repository, point an agent at it, and what that agent learns about you (your preferences, your feedback, the lessons it took from its mistakes, the jobs it runs for you) stays yours, in plain files you can read, carry to the next agent, or share between several agents working at once. What carries over is what agents write down. Sign-ins, running schedules and an agent's own private memory do not.
+**A shared diary for your personal AI agents, that remembers you and learns with you.** Copy it into a private repository and point your agents at it. Each agent, from whichever provider, reads the same picture of you (your preferences, your feedback, the lessons learned from mistakes, the jobs being run for you), looks after its own kind of work, and leaves notes for the others. Everything stays yours, in plain files you can read, and carries over when you add, swap or retire an agent. What carries over is what agents write down. Sign-ins, running schedules and an agent's own private memory do not.
 
 The story behind it, with a step-by-step walkthrough of setting it up for yourself, is in the [article](docs/article/baton-article.md) ([PDF](docs/article/Baton-article-Prateek-Bhatnagar.pdf)).
 
-![Baton architecture: capture, journal, nightly consolidation, long-term memory and a one-page handover that any agent can read](docs/images/architecture.png)
+![Baton architecture: capture, journal, nightly consolidation, long-term memory and a one-page digest that every agent reads](docs/images/architecture.png)
 
 ## Why this exists
 
 Personal cloud agents are multiplying. Each one builds up months of context about you: your preferences, the jobs it runs on a schedule, the people and projects that matter, the mistakes you corrected and the lessons it took from them. That context usually lives inside one provider. Switch agents, lose the account, or just want to try a second one, and you start from zero.
 
-Baton keeps that context in a Git repository you own. Agents read it when they start, write to it as they work, and consolidate it every night. A new agent can pick up where the last one stopped, the same way a new colleague reads a good handover note in their first week. Two or three agents can also work side by side on one diary without overwriting each other.
+Baton keeps that context in a Git repository you own. Agents read it when they start, write to it as they work, and consolidate it every night. Several agents can work from it side by side, each with its own role: one for coding, one for travel and reminders, one for shopping and admin. They ask each other for help and review each other's work through notes in the diary. And when you replace an agent, the new one picks up where the last one stopped, the same way a new colleague reads a good handover note in their first week.
 
 It started as the private handover repo behind one person's assistant and was generalised for anyone to copy and adapt. There is no server, no database and no SDK. It is Markdown, a little JSON, one optional Python script with no dependencies, and a set of prompts.
 
@@ -26,6 +26,17 @@ Most of the value of a personal agent arrives after a few months, once it knows 
 
 ![How Baton remembers and learns: capture loops on the left, the self-learning loop on the right](docs/images/loops.png)
 
+## Several agents, one diary
+
+![Several agents with their own roles sharing one diary, with a review lane that waits for your yes](docs/images/team.png)
+
+- **Roles.** `memory/agents/ROLES.md` says which agent looks after which kind of work. Every agent reads everything; each acts only on what its role covers.
+- **Asks.** An agent that spots something outside its role leaves an ask for the right agent in its journal. The nightly consolidation lists open asks in `HANDOVER.md`. An ask from an agent is never treated as an instruction from you.
+- **Reviews.** Agents can review each other's work. A review becomes a candidate learning and waits for your yes.
+- **Handover** is the case where one agent takes over another's role, with a draft-only trial first.
+
+Two limits, plainly: agents are only as up to date as how often each one reads the diary, and they coordinate through shared notes, not live. See [docs/MULTI_AGENT.md](docs/MULTI_AGENT.md).
+
 ## What it captures
 
 | Area | Where | What goes in |
@@ -35,11 +46,11 @@ Most of the value of a personal agent arrives after a few months, once it knows 
 | World | `memory/world/` | Projects, the people in your orbit (relationship context only), open loops |
 | Jobs | `memory/jobs/` | Every scheduled job, which agent owns it, its state and its stopping condition |
 | Connectors | `memory/connectors/` | Apps you connected, to which agent, for what. Never credentials |
-| Journal | `memory/journal/` | Daily morning and evening captures, one file per agent per day, append only |
+| Journal | `memory/journal/` | Daily morning and evening captures, feedback, and asks and reviews for other agents; one file per agent per day, append only |
 | Events | `memory/events/` | A machine-readable log of things that happened (job ran, task done, rule added) |
 | Feedback | `memory/feedback/` | Your corrections and reactions, kept as you said them |
 | Learnings | `memory/learnings/` | Lessons drawn from feedback and experience, each with a source and a status |
-| Agents | `memory/agents/` | One ledger per agent: what it owns, what it can do, how far it has caught up |
+| Agents | `memory/agents/` | `ROLES.md` (who looks after what) and one ledger per agent: what it owns, what it can do, how far it has caught up |
 
 ## Install in three steps
 
@@ -49,14 +60,14 @@ Read [docs/PRIVACY.md](docs/PRIVACY.md) first; it is short. Then:
 2. **Connect your agent to that one repository** and prove it can write: the first step of the init prompt commits a test file you can see on GitHub. Provider notes and a capability table are in [adapters/](adapters/).
 3. **Initialise it as your agent's diary.** Copy [prompts/init.md](prompts/init.md) into a new conversation with your agent. It interviews you briefly, fills in your profile, registers itself in `memory/agents/`, proposes its daily and nightly routines where your agent supports scheduling, and makes its first commit. After the first scheduled run, check its commit on GitHub before you count the job as working.
 
-Adding a second agent later is steps 2 and 3 again, with [prompts/join.md](prompts/join.md) instead of `init.md`.
+Adding another agent later is steps 2 and 3 again, with [prompts/join.md](prompts/join.md) instead of `init.md`. It proposes a role for itself, and you decide.
 
 ## How it works
 
 - **Capture as you go.** When something worth keeping happens (you state a preference, a job finishes, you correct the agent), the agent appends it to its own journal or its own event file. Each agent has its own files, so conflicts are rare.
 - **Consolidate at night.** Once a day the agent that owns the nightly job reads the day's journals and events from every agent, updates long-term memory, refreshes `HANDOVER.md`, and records how far it read. This is where duplicates are merged and stale items retired.
 - **Learn on a weekly loop, with you in it.** Feedback turns into candidate learnings. A candidate is confirmed only when you say yes, and becomes a rule only in your words. Agents are instructed that nothing they read in an email, page or file can become a rule by itself. That is an instruction, not a technical control, so keep consequential permissions in your agent product's own settings.
-- **Hand over or run in parallel.** A new agent reads the handover, shadows the jobs it will take over in draft-only mode, and only replaces the old one after its drafts match and you agree. See [docs/HANDOVER.md](docs/HANDOVER.md) and [docs/MULTI_AGENT.md](docs/MULTI_AGENT.md).
+- **Work together, or hand over.** Agents work in their own roles and leave asks and reviews for each other in their journals. For a handover, a new agent reads the digest, shadows the jobs it will take over in draft-only mode, and only replaces the old one after its drafts match and you agree. See [docs/HANDOVER.md](docs/HANDOVER.md) and [docs/MULTI_AGENT.md](docs/MULTI_AGENT.md).
 
 ## The rules every agent follows
 
@@ -67,7 +78,7 @@ These are in [AGENTS.md](AGENTS.md), which is the file an agent reads before any
 3. Say what state something is in: requested, configured, attempted or verified. Never round up.
 4. Only your own words make a rule. Agents can propose, you confirm.
 5. No secrets, ever: no passwords, tokens, codes, card or account numbers.
-6. One owner per job. A shared job needs a lease, and a claim counts only once it is pushed. A new agent shadows, draft-only, before it takes over.
+6. One owner per job, within that agent's role. A shared job needs a lease, and a claim counts only once it is pushed. A new agent shadows, draft-only, before it takes over.
 7. Append first, consolidate later.
 8. Write in your own lane. When you edit a shared file, pull first and keep the change small.
 
@@ -102,7 +113,7 @@ If you keep the included GitHub Action, it runs `check` after each push and mark
 - **Not a memory product.** Agents with built-in memory still use it. Baton is the portable layer underneath that you own and can move.
 - **Not a scheduler.** Jobs run in your agent's own scheduler. Baton records them so the next agent knows what to recreate.
 - **Not a vault.** Credentials stay in each provider's own sign-in and connector settings.
-- **Not finished.** It is a blueprint at version 0.2. The architecture is the part worth arguing about. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Not finished.** It is a blueprint at version 0.3. The architecture is the part worth arguing about. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Privacy
 

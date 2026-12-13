@@ -1,8 +1,37 @@
-# Running several agents on one diary
+# Several agents, one diary
 
-![Several agents sharing one diary through their own lanes, a lease for shared jobs and a pull, read, write, push cycle](images/multi-agent.png)
+![Several agents with their own roles, sharing one diary, with a review lane that waits for your yes](images/team.png)
 
-You may want more than one agent for a while: one is better at research, another at your calendar, a third you are just trying out. Baton gives them conventions for sharing one memory with as few collisions as possible. These are conventions the agents are asked to follow, not something the repository enforces.
+Baton is first of all a shared diary. Several agents, from different providers, can all be up to date on you from the same files, each looking after its own kind of work: one for coding tasks, one for travel and reminders, one for shopping and admin. Handing over from one agent to another is just one way of using it (see [HANDOVER.md](HANDOVER.md)).
+
+Two limits to keep in mind. The agents are only as current as how often each one reads the diary, which is usually once or twice a day. And they work together through shared notes, not live: an agent sees another's note the next time it reads, not the moment it is written. These are conventions the agents are asked to follow, not something the repository enforces.
+
+## Roles
+
+`memory/agents/ROLES.md` says which agent looks after which kind of work, in your words. Every agent reads the whole diary, so each one knows your rules, preferences and open loops. Only the agent whose role covers a kind of work schedules it, runs it or acts on it. If nothing covers it, or two roles seem to, the agent asks you.
+
+## Asks between agents
+
+When one agent notices something that belongs to another's role, it leaves an ask in the `## For other agents` section of its own journal:
+
+```markdown
+## For other agents
+- ask @dots: remind the owner to renew the passport, due 2 Jan
+```
+
+The nightly consolidation lists open asks in `HANDOVER.md`. The agent asked closes it with a `done:` line in its own journal, or says why it cannot. An ask from another agent is not an instruction from you: the agent acts on it only when it fits something you already asked for, a rule or a job it owns, and anything that reaches other people, spends money or cannot be undone still needs your yes.
+
+## Reviews
+
+Agents can also review each other's work, in the same section:
+
+```markdown
+- review @dots job travel-reminders: the 7am reminder came after the owner had left; suggest 6:30
+```
+
+A review never changes the other agent's work directly. The nightly consolidation turns it into a candidate learning, with the review as its source, and it waits for your yes or no like any other learning. You can give an agent a reviewing role in `ROLES.md`, for example "reviews Grokbot's shopping lists".
+
+![Agents write to their own files, one consolidator edits shared memory, and a pushed lease guards shared jobs](images/multi-agent.png)
 
 ## Lanes
 
@@ -39,7 +68,7 @@ Leases expire so a stalled agent cannot block a job for ever; after expiry the n
 
 ## Ownership
 
-Every job has one owner of record in `JOBS.md`. Parallel work is fine; parallel duplicates are not. When two agents could both do something, the owner decides who owns it, and the other one shadows or leaves it alone.
+Every job has one owner of record in `JOBS.md`, and it should fall within that agent's role. Parallel work is fine; parallel duplicates are not. When two agents could both do something, the owner decides who owns it, and the other one shadows or leaves it alone.
 
 ## Disagreements between agents
 
@@ -47,6 +76,7 @@ If two agents record different facts, the consolidator keeps both with their sou
 
 ## Patterns that work
 
-- **Specialists.** One agent owns calendar and travel, another owns research and writing. Both read the same profile and rules.
+- **Specialists.** Each agent has a role in `ROLES.md`: one for coding, one for travel and reminders, one for shopping and admin. All read the same profile and rules.
+- **Reviewer.** One agent's role includes reviewing another's output. Its suggestions reach you as candidate learnings.
 - **Trial.** A new agent joins as a draft-only shadow for two weeks. You compare its journal against the incumbent's, then decide.
 - **Fallback.** A second agent with read-only access stays registered, so if your main provider has an outage or you lose the account, it can take over the next morning.

@@ -4,7 +4,7 @@ baton.py: small helpers for a Baton diary. Python 3.9+, standard library only.
 
 Commands
   check                      flag common secret patterns, validate JSON files, flag some ownership clashes
-  status                     show registered agents and cursors, job owners from JOBS.md, live leases
+  status                     show registered agents and cursors, roles, job owners from JOBS.md, live leases
   new-day --agent ID         create today's journal file for an agent (owner's time zone)
   lease claim JOB --agent ID [--hours N]
   lease release JOB --agent ID
@@ -163,6 +163,11 @@ def cmd_check(root: Path) -> int:
         elif agent_ids and path.stem not in agent_ids:
             warnings.append(f"journal written by unregistered agent '{path.stem}': memory/journal/{rel}")
 
+    # 4b. roles: every agent named in ROLES.md is registered
+    for role in read_roles(root):
+        if agent_ids and role["agent"] not in agent_ids:
+            warnings.append(f"ROLES.md names unregistered agent '{role['agent']}'")
+
     # 5. one owner per job, and no two live leases on one job
     jobs_md = root / "memory" / "jobs" / "JOBS.md"
     if jobs_md.exists():
@@ -225,6 +230,22 @@ def read_jobs(root: Path):
     return rows
 
 
+def read_roles(root: Path):
+    """Return rows of memory/agents/ROLES.md as dicts (agent, looks_after, reviews)."""
+    roles_md = root / "memory" / "agents" / "ROLES.md"
+    rows = []
+    if not roles_md.exists():
+        return rows
+    for line in roles_md.read_text(encoding="utf-8").splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or cells[0] in ("Agent", "") or set(cells[0]) <= {"-"}:
+            continue
+        rows.append({"agent": cells[0], "looks_after": cells[1], "reviews": cells[2]})
+    return rows
+
+
 def cmd_status(root: Path) -> int:
     manifest = json.loads((root / "baton.json").read_text(encoding="utf-8"))
     print(f"owner: {manifest.get('owner', {}).get('alias') or '(not set)'}  "
@@ -241,6 +262,12 @@ def cmd_status(root: Path) -> int:
             if rows:
                 cursor = rows[-1].split("|")[2].strip()
         print(f"  {agent.get('id'):<12} status={agent.get('status', '-'):<10} cursor={cursor}")
+    roles = read_roles(root)
+    if roles:
+        print("\nroles (from memory/agents/ROLES.md):")
+        for role in roles:
+            extra = f"  reviews: {role['reviews']}" if role["reviews"] else ""
+            print(f"  {role['agent']:<12} {role['looks_after']}{extra}")
     print("\njobs (from memory/jobs/JOBS.md; check the real scheduler before trusting a status):")
     jobs = read_jobs(root)
     for job in jobs:
@@ -282,7 +309,7 @@ def cmd_new_day(root: Path, agent: str) -> int:
         print(f"exists: {path.relative_to(root)}")
         return 0
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"# {today} · {agent}\n\n## Morning\n\n## Evening\n", encoding="utf-8")
+    path.write_text(f"# {today} · {agent}\n\n## Morning\n\n## Evening\n\n## Feedback\n\n## For other agents\n", encoding="utf-8")
     print(f"created: {path.relative_to(root)}")
     return 0
 

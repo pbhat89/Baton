@@ -1,21 +1,22 @@
 <!--
-Title: Baton: A Handover Diary for My Personal AI Agents
-Subtitle: What two AI agents can share through a private GitHub repository, how they learn from my feedback, and what still has to be set up again
+Title: Baton: A Shared Diary for My Personal AI Agents
+Subtitle: How several AI agents from different providers can work from one private GitHub repository, learn from my feedback, and hand over to each other
 Tags: AI Agents, Personal AI, Agent Memory, Open Source, GitHub, Agentic AI
 Images (all Image by Author, generated with matplotlib; source in the repo at docs/images/src/make_diagrams.py):
   - assets/cover.png, hero
   - assets/silos.png, what moves and what stays behind
   - assets/architecture.png, capture, per-agent files, consolidation, long-term memory, digest
   - assets/loops.png, capture loops and the self-learning loop with yes, no and no-answer branches
+  - assets/team.png, several agents with roles, asks and a review lane
   - assets/multi-agent.png, own files, pushed leases and the six-step write
   - assets/handover.png, the five-stage handover with a draft-only shadow
   - assets/install.png, three install steps
-Repo link: https://github.com/pbhat89/baton (release v0.2.0)
+Repo link: https://github.com/pbhat89/baton (release v0.3.0)
 -->
 
-# Baton: A Handover Diary for My Personal AI Agents
+# Baton: A Shared Diary for My Personal AI Agents
 
-*What two AI agents can share through a private GitHub repository, how they learn from my feedback, and what still has to be set up again.*
+*How several AI agents from different providers can work from one private GitHub repository, learn from my feedback, and hand over to each other.*
 
 <p class="by">Prateek Bhatnagar · December 2026</p>
 
@@ -24,7 +25,7 @@ Repo link: https://github.com/pbhat89/baton (release v0.2.0)
 
 For the last couple of months I have been running a personal agent. It prepares my morning briefing, keeps an eye on things I asked it to watch, and reminds me of what I would otherwise forget. Early on I lost the full history of an earlier assistant after an account change. The preferences and corrections I had given it over weeks were simply gone, and I had to explain myself again to the next one. That was the itch. From then on I asked my agent to keep a private GitHub repository as its handover file: what it knows about me, what it runs, what is still open, updated every night.
 
-A few weeks later I added a second agent from a different provider, and both now read and write that repository. Along the way it became clear that the repository was the part I valued most, more than either agent. So I took the design, removed everything personal, fixed the parts that had caused me trouble, and published it as an open template called **Baton**, after the thing a relay runner hands to the next one.
+A few weeks later I added a second agent from a different provider, and both now read and write that repository. Along the way two things became clear. The repository was the part I valued most, more than either agent. And it was not really a handover file any more: it was a shared diary that every agent works from, each with its own job. So I took the design, removed everything personal, fixed the parts that had caused me trouble, and published it as an open template called **Baton**, after the thing a relay runner hands to the next one. Handing over turned out to be just one of the things you can do with it.
 
 I built this for my own use and have run it with two agents. It is a design and a set of files, not a product, and what follows is my personal take basis that experience.
 
@@ -67,7 +68,7 @@ I want to be precise here, because "portable memory" can promise more than it de
 
 What does not move: sign-ins to your apps, the schedules running inside each provider, and anything an agent kept only in its own memory. A new agent still has to be connected to your calendar and still has to recreate its scheduled jobs. The diary tells it exactly what to recreate. It does not recreate them for it.
 
-I think of it as a job handover. A good person leaving a role writes things down, the new joiner reads it and asks questions, and for a while both are around. Nobody expects the new joiner to rediscover everything, and nobody expects them to inherit their predecessor's building pass either.
+I think of it as a team notebook. Everyone on the team reads the same notes, each person looks after their own part, and when someone new joins, the notebook is how they catch up. Nobody expects the new joiner to rediscover everything, and nobody expects them to inherit their predecessor's building pass either.
 
 ## How it works
 
@@ -111,12 +112,27 @@ The gate is deliberate, and I want to be honest about its limits. Agents read em
 
 > **Open debate:** where should the line sit? An agent that asks about everything is tiring, and one that asks about nothing is risky. I have settled on "agents propose, I confirm" for learnings and rules, and freedom for capture. I am not sure that is the right line for everyone.
 
-## Running two agents at once
+## Several agents, one diary
+
+![Several agents with their own roles sharing one diary, with a review lane that waits for my yes](../images/team.png)
+*Image by Author*
+
+Once the memory lives outside any one agent, there is no reason to have only one agent. The setup I am working towards has three, each from a different provider and each with its own role: Claude Duet for coding tasks, Dots as my travel and reminder buddy, and Grokbot for shopping and admin. All three read the same diary, so all three know my rules, my preferences and what is open. Each one acts only on its own kind of work.
+
+Baton adds three small things for this, and nothing more:
+
+- **A roles file.** `ROLES.md` says, in my words, which agent looks after what. An agent checks it before it schedules or does anything. If no role covers something, or two seem to, it asks me rather than deciding with the other agents.
+- **Asks.** When an agent notices something that belongs to another's role, it leaves a line for it in its own journal: `ask @dots: remind Alex to renew the passport, due 2 Jan`. The nightly job lists open asks in the digest, and the agent asked closes it with a `done` line. An ask from another agent is not an instruction from me, so anything that reaches other people, spends money or cannot be undone still waits for my yes.
+- **Reviews.** Agents can review each other's work in the same way: `review @dots travel-reminders: the 7am reminder came after I had left; suggest 6:30`. A review never changes the other agent's work. It becomes a candidate learning and goes through the same weekly yes or no as everything else. So one agent can act as a second pair of eyes on another, and I stay the one who decides.
+
+Two limits, plainly. The agents are only as up to date as how often each one reads the diary, which in my case is once or twice a day. And they coordinate through shared notes, not live: if Dots writes an ask at 9am, Grokbot sees it the next time it reads, not at 9am. For a personal setup that has been fine. For anything that needs agents to react to each other in seconds, a shared diary is the wrong tool.
+
+### Keeping out of each other's way
 
 ![Agents write to their own files, one consolidator edits shared memory, and a pushed lease guards shared jobs](../images/multi-agent.png)
 *Image by Author*
 
-Running two agents in parallel taught me most of what is in this section, usually by getting it wrong first.
+Running two agents in parallel taught me most of what is in this part, usually by getting it wrong first.
 
 The failure that shaped the design most was simple. An agent told me a job was set up. When I checked, the job was written down in a file, but nothing was scheduled. That is why every job in Baton carries one of a few status words, requested, configured, attempted or verified, and why a job only becomes verified once someone has seen it actually run. "I set it up" and "I saw it run" are different claims. The same lesson came back when I moved some jobs to the second agent: its scheduled runs could not open the repository at all, even though the same agent could in a conversation. Those runs now only send a short "catch-up due" signal to a session that can. It works, and I have written it down as the workaround it is.
 
@@ -126,7 +142,9 @@ Shared jobs, like the nightly consolidation, use a lease: a temporary claim on a
 
 When two agents record different facts, the consolidating agent keeps both with their sources and adds the question to the digest. It does not pick a winner. I settle it.
 
-## Handing over
+### Handing over
+
+Handing over is the case where one agent takes over another's role, because I am switching provider or have lost an account.
 
 ![Prepare, join, reconnect, a draft-only shadow, then cut over](../images/handover.png)
 *Image by Author*
@@ -179,11 +197,12 @@ Then open the repository and read what it wrote. If anything is wrong, tell the 
 - **During the day:** you talk to it as usual. "Remember that I prefer X" or "don't do that again" goes into the Feedback section of its journal.
 - **Evening:** it logs what happened, what changed and what is still open.
 - **Night:** the agent holding the lease consolidates everyone's notes and refreshes the digest.
-- **Weekly:** you answer up to three yes or no questions about candidate learnings. That is the whole self-learning loop from your side, and it takes a couple of minutes.
+- **Any time:** agents leave asks and reviews for each other in their own journals, and the nightly job lists open asks in the digest.
+- **Weekly:** you answer up to three yes or no questions about candidate learnings, including any that came from one agent reviewing another. That is the whole self-learning loop from your side, and it takes a couple of minutes.
 
-### Adding a second agent, or switching
+### Adding another agent, or switching
 
-Repeat step 2 for the new agent, then paste `prompts/join.md`. It reads the diary, tells you what it understood, and asks which jobs it should take on. For anything another agent already runs, it shadows in draft-only mode until you cut over, as above.
+Repeat step 2 for the new agent, then paste `prompts/join.md`. It reads the diary, tells you what it understood, proposes a role for itself for you to agree or change, and asks which jobs it should take on. For anything another agent already runs, it shadows in draft-only mode until you cut over, as above.
 
 ### An optional safety net
 
@@ -194,7 +213,7 @@ python scripts/baton.py check     # common secret patterns, JSON validity, some 
 python scripts/baton.py status    # agents and cursors, job owners from JOBS.md, live leases
 ```
 
-It flags common mistakes; it cannot prove the diary is clean, and a GitHub Action running it only reports after a push. A fictional example diary in `examples/alex/` shows what a filled one looks like, with two agents, a confirmed learning, a pending one and a job being shadowed.
+It flags common mistakes; it cannot prove the diary is clean, and a GitHub Action running it only reports after a push. A fictional example diary in `examples/alex/` shows what a filled one looks like, with two agents and their roles, a confirmed learning, a pending one that came from a review, an open ask and a job being shadowed.
 
 ## Trade-offs, and when not to use it
 
@@ -208,7 +227,7 @@ It flags common mistakes; it cannot prove the diary is clean, and a GitHub Actio
 
 **Cost.** Baton itself is free and has no server. Agent subscriptions, scheduled-task features and GitHub Actions minutes on private repositories are separate and may have limits or costs.
 
-**One person only.** It is not designed for a team. A team version would need privacy boundaries between people.
+**One person only.** It is designed for one person's agents, not for a team of people. A team version would need privacy boundaries between people.
 
 ## What I learned
 
@@ -222,7 +241,7 @@ Things I would like to improve: a tested adapter for more agents, an optional se
 
 ## References and further reading
 
-[1] Baton repository, release v0.2.0. https://github.com/pbhat89/baton
+[1] Baton repository, release v0.3.0. https://github.com/pbhat89/baton
 
 [2] Install guide. https://github.com/pbhat89/baton/blob/main/docs/INSTALL.md
 

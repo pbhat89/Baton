@@ -15,6 +15,11 @@ Alex teaches maths at a secondary school and is renovating a kitchen with a cont
 - "Never confirm anything with the contractor without asking me first." [stated 2026-11-02]
 - "Run plans are suggestions. I decide on the day." [stated 2026-11-05]
 
+## Who looks after what
+
+- claude: school calendar, kitchen renovation, household admin, nightly consolidation.
+- chatgpt: meals and training plans, on trial; reviews claude's morning plans.
+
 ## What is running
 
 | Job | Owner | Cadence | Status | Next run |
@@ -29,6 +34,10 @@ Alex teaches maths at a secondary school and is renovating a kitchen with a cont
 
 - Kitchen: contractor asked on 18 Nov to move the fitting date; Alex to choose 2 or 9 Dec. Waiting on Alex.
 - Half marathon entry confirmation email not yet received (entered 12 Nov).
+
+## Asks between agents
+
+- chatgpt asked claude (20 Nov): look for the half marathon confirmation email in Alex's mail.
 
 ## Recently settled
 

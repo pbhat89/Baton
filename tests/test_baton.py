@@ -78,6 +78,18 @@ class BatonTests(unittest.TestCase):
         self.assertNotIn("old-job", out)
         self.assertIn("1 expired", out)
 
+    def test_roles_name_registered_agents(self):
+        manifest = json.loads((self.tmp / "baton.json").read_text())
+        manifest["agents"] = [{"id": "claude", "status": "active"}]
+        (self.tmp / "baton.json").write_text(json.dumps(manifest))
+        (self.tmp / "memory" / "agents" / "claude.md").write_text("# Agent ledger: claude\n")
+        roles = self.tmp / "memory" / "agents" / "ROLES.md"
+        roles.write_text(roles.read_text().replace("| | | | |", "| claude | coding tasks | | 2026-12-13 |\n| dots | travel | | 2026-12-13 |"))
+        result = run(self.tmp, "check")
+        self.assertIn("unregistered agent 'dots'", result.stdout)
+        self.assertNotIn("unregistered agent 'claude'", result.stdout)
+        self.assertIn("coding tasks", run(self.tmp, "status").stdout)
+
     def test_new_day_creates_lane(self):
         run(self.tmp, "new-day", "--agent", "claude")
         self.assertTrue(list((self.tmp / "memory" / "journal").glob("*/claude.md")))

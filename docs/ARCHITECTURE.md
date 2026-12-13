@@ -44,7 +44,7 @@ A single page, rewritten nightly, that any agent can read in seconds. It is the 
 
 ## 6. Agents and their ledgers
 
-Each agent has a ledger: capabilities, jobs owned, jobs shadowed, and a catch-up cursor (the last commit from another agent it has fully read). The cursor is what makes catch-up cheap: an agent reads only what changed since then.
+`ROLES.md` says which agent looks after which kind of work; every agent reads everything and acts only within its role, leaving asks and reviews for the others in its journal (see [MULTI_AGENT.md](MULTI_AGENT.md)). Each agent also has a ledger: capabilities, jobs owned, jobs shadowed, and a catch-up cursor (the last commit from another agent it has fully read). The cursor is what makes catch-up cheap: an agent reads only what changed since then.
 
 ## Design choices and their trade-offs
 

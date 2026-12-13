@@ -2,7 +2,7 @@
 
 ![Handover timeline: leaving agent prepares, new agent joins and shadows, owner verifies and cuts over](images/handover.png)
 
-Changing agents should feel like a well-run job handover: the person leaving writes things down, the person joining reads them and asks questions, and for a while both are around.
+Handover is one way to use a shared diary: one agent takes over another's role. It should feel like a well-run job handover: the person leaving writes things down, the person joining reads them and asks questions, and for a while both are around.
 
 ## Five stages
 

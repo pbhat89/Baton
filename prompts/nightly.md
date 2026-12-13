@@ -15,9 +15,10 @@ Follow `AGENTS.md`. Pull the diary.
    - `world/`: update projects and open loops; close finished loops.
    - `jobs/JOBS.md`: update each job's status word and last verified run. Do not create or delete scheduler jobs here.
    - `connectors/CONNECTORS.md`: reflect connections added or removed.
+   - `learnings/LEARNINGS.md`: add each new `review` line from the journals as a `candidate`, with the review as its source and the reviewing agent as proposer.
    - Remove anything the owner asked to forget, everywhere it appears.
 5. **Merge duplicates** between agents' journals. Where two agents disagree on a fact, keep both with their sources and add the question to "Watch out for" in `HANDOVER.md`.
-6. **Rewrite `memory/HANDOVER.md`** so it is true tonight, under about 600 words. Set "Last verified refresh" to now, your agent-id and the newest commit you read. If any agent's journal is missing for a day it was expected to write, say so under "Watch out for".
+6. **Rewrite `memory/HANDOVER.md`** so it is true tonight, under about 600 words. List open asks under "Asks between agents" (who asked whom, what, since when) and drop the ones closed by a `done:` line. Set "Last verified refresh" to now, your agent-id and the newest commit you read. If any agent's journal is missing for a day it was expected to write, say so under "Watch out for".
 7. **Check.** Run `python scripts/baton.py check` if you can, and fix anything it flags.
 8. **Close.** Append a `job.run` event to your own event file, record the new cursor in your ledger, release the lease, commit and push. Only now count the backlog as cleared.
 9. **If you run long:** renew the lease (claim again and push) before it expires.
