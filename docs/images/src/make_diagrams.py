@@ -158,7 +158,7 @@ def architecture():
 # --------------------------------------------------------------------------- 2. loops
 def loops():
     fig, ax = canvas(15, 8)
-    heading(ax, 2, "How it remembers, and how it learns",
+    heading(ax, 5, "How it remembers, and how it learns",
             "Quiet rhythms keep memory current. Once a week, feedback becomes learning, and you decide.")
     band(ax, 4, 45, 142, 13, "Rhythms")
     rh = [("As it happens", "notes and log lines"), ("Every morning", "plan the day"),
@@ -197,7 +197,7 @@ def loops():
 # --------------------------------------------------------------------------- 3. team
 def team():
     fig, ax = canvas(16, 9)
-    heading(ax, 3, "Several agents, one shared diary",
+    heading(ax, 2, "Several agents, one shared diary",
             "Example roles. Every agent reads everything and acts only on what it owns.")
     band(ax, 50, 18, 60, 48, "Your private diary")
     rows = [("ROLES.md", "who looks after what"),
@@ -232,7 +232,7 @@ def team():
 # --------------------------------------------------------------------------- 4. covering
 def covering():
     fig, ax = canvas(16, 8.5)
-    heading(ax, 4, "Covering for each other",
+    heading(ax, 3, "Covering for each other",
             "Example: Dots owns the morning brief. Claude Duet is its backup and checks at 07:20.")
     lanes = [("Dots", "owner"), ("Diary", "activity log"), ("Claude Duet", "backup"), ("You", "")]
     top = 60
@@ -271,7 +271,7 @@ def covering():
 # --------------------------------------------------------------------------- 5. data model
 def data_model():
     fig, ax = canvas(16, 9.5)
-    heading(ax, 5, "What the diary stores, and how it grows",
+    heading(ax, 4, "What the diary stores, and how it grows",
             "Plain files in one repository, grouped by how fast they grow.")
     band(ax, 4, 34, 76, 38, "Small, changes slowly")
     band(ax, 4, 4, 76, 26, "Fixed size, rewritten")

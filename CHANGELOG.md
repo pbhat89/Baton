@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The article is now about half as long (about 1,750 words, five figures). Setup steps and detail live in the docs it links to. Figures renumbered to match.
+
 ## 0.4.0 (2026-12-13)
 
 Agents can now cover for each other, and every run is logged.
