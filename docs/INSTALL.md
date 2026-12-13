@@ -1,8 +1,8 @@
 # Install guide
 
-About fifteen minutes for the first agent, five for each one after that.
+Read [PRIVACY.md](PRIVACY.md) first. It is short, and it explains what a private repository does and does not protect. If you want a dry run, do all of this with the fictional `examples/alex/` content or a few harmless preferences before you add anything real.
 
-![Three steps: fork and make private, connect your agent to GitHub, paste the initialisation prompt](images/install.png)
+![Three steps: make a private copy, connect your agent to GitHub, paste the initialisation prompt](images/install.png)
 
 ## Before you start
 
@@ -10,7 +10,7 @@ About fifteen minutes for the first agent, five for each one after that.
 - A personal agent that can read and write a GitHub repository, either through a GitHub connector or app, or through a coding environment it controls. If yours cannot, use paste mode (see [adapters/any-agent.md](../adapters/any-agent.md)).
 - Ideally, an agent that can run scheduled tasks. Without scheduling, Baton still works; the agent captures at the end of each session instead of on a timer.
 
-## Step 1. Fork and make it private
+## Step 1. Make a private copy
 
 Your diary will hold personal context, so it should not be public.
 
@@ -30,7 +30,7 @@ Use your agent's own GitHub connection and give it access to this one repository
 - [Gemini](../adapters/gemini.md)
 - [Any other agent, or no GitHub access (paste mode)](../adapters/any-agent.md)
 
-Test it with a harmless read: ask the agent to tell you the first line of `AGENTS.md`.
+Prove it can write, not just read. The first step of the init prompt asks the agent to commit a small test file containing a phrase you choose. Check on GitHub that the commit arrived with that phrase, then let the agent delete it. A read in conversation does not prove the agent can write, and does not prove a scheduled run can reach the repository.
 
 ## Step 3. Initialise
 
@@ -39,8 +39,10 @@ Open [prompts/init.md](../prompts/init.md), replace the repository placeholder, 
 - read the operating manual,
 - ask you a few questions to fill your profile,
 - record its own capabilities and connected apps,
-- propose a schedule for the morning, evening, nightly and weekly jobs, and create them only after you agree,
+- propose a schedule for the morning, evening, nightly and weekly jobs, and create them only after you agree, marked `configured`,
 - write the first `HANDOVER.md` and commit.
+
+Then check one thing the agent cannot check for you: after the first scheduled run, open the repository and look for that run's commit. Only then is the job `verified`. Scheduled runs sometimes have different access from conversations.
 
 ## Adding another agent
 

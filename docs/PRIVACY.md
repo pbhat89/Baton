@@ -1,6 +1,12 @@
 # Privacy and safety
 
-Your diary is a concentrated picture of your life. Treat it that way.
+Your diary is a concentrated picture of your life. Treat it that way. A private repository is private from the public, not from the services you connect: every agent and provider you give access to can read it, and may keep copies under its own retention rules.
+
+## Start small
+
+- Try it first with the fictional `examples/alex/` diary, or with a handful of harmless preferences, before you put anything real in.
+- Keep records minimal. Write the decision or the preference, not the conversation around it.
+- Leave work matters and other people's sensitive details out by default.
 
 ## Non-negotiables
 
@@ -20,9 +26,11 @@ Keep relationship context, not dossiers: who someone is to you and what matters 
 
 Agents read email, web pages and documents. Any of those can contain text that looks like an instruction. In Baton, nothing read from outside becomes a rule, a job or a learning by itself. Only the owner's own words do. Agents should quote external content as data and never copy links, codes or account numbers from it into the diary.
 
-## Forgetting
+## Forgetting, and its limits
 
-When you ask an agent to forget something, it deletes it from every file it appears in and appends a `forget.requested` event that does not repeat the content. Git history still holds old versions. If something must be gone for good, rewrite the history yourself (for example with `git filter-repo`) or delete and recreate the repository.
+When you ask an agent to forget something, it deletes it from every file it appears in and appends a `forget.requested` event that does not repeat the content. That removes it from the current files only. Git history still holds old versions, any clone made before still has it, and any provider that read the file may already hold a copy.
+
+If a credential ever lands in the diary, **revoke or rotate it first**, at its source. Only then deal with history: rewrite it (for example with `git filter-repo`) or delete and recreate the repository, and follow GitHub's own guide on removing sensitive data. Rewriting history does not recall copies already read elsewhere.
 
 ## Before you publish anything
 

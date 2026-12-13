@@ -79,7 +79,7 @@ def save(fig, name):
 def architecture():
     fig, ax = canvas()
     title(ax, "Baton: a memory that learns, shared by many agents",
-          "Capture all day, consolidate at night, learn with your yes, hand over in one page")
+          "Capture all day, consolidate at night, confirm learnings yourself, hand over in one page")
 
     # column headers
     for x, t in [(14, "1  CAPTURE"), (48, "2  SHORT-TERM"), (82, "3  CONSOLIDATE"),
@@ -92,12 +92,12 @@ def architecture():
         box(ax, 3, y, 22, 7, s, "capture", size=11.5)
         arrow(ax, (25, y + 3.5), (36, 47 if i < 2 else 44))
 
-    box(ax, 36, 37, 24, 20, "Journal + event log", "journal", size=12.5, weight="bold",
-        sub="append only\none file per agent per day\nnever conflicts")
+    box(ax, 36, 37, 24, 20, "Per-agent files", "journal", size=12.5, weight="bold",
+        sub="journal: per agent, per day\nevents: per agent, per month\nappend only, rarely clash")
 
     arrow(ax, (60, 47), (70, 47))
     box(ax, 70, 37, 24, 20, "Nightly consolidation", "consol", size=12.5, weight="bold",
-        sub="one agent, by lease\nreads since its cursor\nmerges, retires, tags")
+        sub="one agent, by pushed lease\nreads since its cursor\nsole routine writer")
 
     arrow(ax, (94, 47), (100, 47))
     ax.add_patch(FancyBboxPatch((100, 20), 34, 51, boxstyle="round,pad=0,rounding_size=2",
@@ -106,7 +106,7 @@ def architecture():
            ("World", "projects, people, open loops"),
            ("Jobs & leases", "one owner per job"),
            ("Connectors", "which app, which agent"),
-           ("Learnings", "candidate > confirmed")]
+           ("Learnings", "candidate > your yes")]
     for i, (t, s) in enumerate(mem):
         box(ax, 103, 61 - i * 9.6, 28, 7.6, t, "memory", size=11.2, weight="bold", sub=s)
 
@@ -152,28 +152,35 @@ def loops():
         ax.text(cx, y1, name, ha="center", va="center", fontsize=12.5 if big else 11, weight="bold", color=INK)
         ax.text(cx, y2, sub, ha="center", va="center", fontsize=9.5 if big else 8.5, color=MUTED)
     # self-learning cycle on the right
-    x0 = 96
-    steps = [("Feedback", "your words, appended", "capture"),
-             ("Candidate learning", "with its source", "journal"),
-             ("You decide", "yes / no", "owner"),
-             ("Confirmed learning", "or a rule, in your words", "memory"),
-             ("Retired", "when behaviour changes", "agent")]
-    label(ax, x0 + 18, 84, "THE SELF-LEARNING LOOP", size=11, weight="bold")
-    for i, (t, s, k) in enumerate(steps):
-        y = 72 - i * 13.5
-        box(ax, x0, y, 36, 9.5, t, k, size=12, weight="bold", sub=s)
-        if i < 4:
-            arrow(ax, (x0 + 18, y), (x0 + 18, y - 4))
-    arrow(ax, (x0 + 36, 22.75), (x0 + 36, 63.25), rad=0.5, ls="--", color=MUTED)
-    label(ax, x0 + 45, 43, "contradicted\nlater", size=9.5)
-    label(ax, x0 + 18, 4, "Nothing an agent reads (mail, web, files)\ncan become a rule by itself.", size=10, color=C["digest"][1])
+    x0, w = 94, 40
+    mid = x0 + w / 2
+    label(ax, mid, 86, "THE SELF-LEARNING LOOP", size=11, weight="bold")
+    steps = [("Feedback & patterns", "in your words, from journals", "capture", 74),
+             ("Candidate learning", "must cite its source", "journal", 60.5),
+             ("You are asked", "at most three a week", "owner", 47)]
+    for t, sub, k, y in steps:
+        box(ax, x0, y, w, 9.5, t, k, size=12, weight="bold", sub=sub)
+    arrow(ax, (mid, 74), (mid, 70))
+    arrow(ax, (mid, 60.5), (mid, 56.5))
+    outs = [("Confirmed", "agents use it", "memory", "yes"),
+            ("Retired", "dropped", "agent", "no"),
+            ("Expired", "asked twice,\nnever used", "agent", "no answer")]
+    for i, (t, sub, k, why) in enumerate(outs):
+        x = 91 + i * 15.5
+        box(ax, x, 26, 14, 11, t, k, size=10.5, weight="bold", sub=sub)
+        arrow(ax, (mid, 47), (x + 7, 37), lw=1.4)
+        label(ax, [100, 117.5, 133][i], 42, why, size=8.5, color=C["owner"][1])
+    box(ax, 91, 11, 14, 9, "Rule", "memory", size=10.5, weight="bold", sub="only in\nyour words")
+    arrow(ax, (98, 26), (98, 20), lw=1.4)
+    label(ax, 122, 15.5, "Nothing is retired\nbehind your back", size=9, color=MUTED)
+    label(ax, mid, 3.5, "Agents are told that nothing they read (mail, web, files)\ncan become a rule. An instruction, not a lock.", size=9.5, color=C["digest"][1])
     save(fig, "loops.png")
 
 
 # ---------------------------------------------------------------------------
 def multi_agent():
     fig, ax = canvas(15, 9, 150, 90)
-    title(ax, "Several agents, one diary, no clashes", "Own lanes for writing, one consolidator for shared files, leases for shared jobs",
+    title(ax, "Several agents, one diary, fewer clashes", "Own files for writing, one consolidator for shared files, pushed leases for shared jobs",
           xmax=150)
     # repo in centre
     ax.add_patch(FancyBboxPatch((52, 18), 46, 52, boxstyle="round,pad=0,rounding_size=2.5",
@@ -183,17 +190,18 @@ def multi_agent():
         sub="edited by the consolidator; small fixes by anyone")
     box(ax, 55, 40, 19, 9, "journal/…/claude.md", "journal", size=9.5, sub="lane A")
     box(ax, 76, 40, 19, 9, "journal/…/chatgpt.md", "journal", size=9.5, sub="lane B")
-    box(ax, 55, 30, 40, 7.5, "events.jsonl  +  feedback.md", "capture", size=10.5, sub="append only, anyone")
-    box(ax, 55, 20.5, 40, 7.5, "leases.json", "consol", size=10.5, weight="bold", sub="nightly-consolidation: claude until 00:00")
+    box(ax, 55, 30, 19, 7.5, "events/…/claude.jsonl", "capture", size=9.5, sub="lane A")
+    box(ax, 76, 30, 19, 7.5, "events/…/chatgpt.jsonl", "capture", size=9.5, sub="lane B")
+    box(ax, 55, 20.5, 40, 7.5, "leases.json", "consol", size=10.5, weight="bold", sub="a claim counts once it is pushed")
 
     # agents
     box(ax, 6, 44, 30, 14, "Agent A", "agent", size=13, weight="bold", sub="owns: nightly, morning\nholds the lease tonight")
-    box(ax, 114, 44, 30, 14, "Agent B", "agent", size=13, weight="bold", sub="owns: research\nshadows: meal plan")
+    box(ax, 114, 44, 30, 14, "Agent B", "agent", size=13, weight="bold", sub="owns: research\nshadows meal plan (drafts)")
     box(ax, 114, 20, 30, 12, "Agent C", "agent", size=13, weight="bold", sub="paste mode\nyou carry its notes in")
     arrow(ax, (36, 51), (55, 44.5), color=C["journal"][1])
     arrow(ax, (114, 51), (95, 44.5), color=C["journal"][1])
     arrow(ax, (36, 48), (55, 24), color=C["consol"][1], rad=0.15)
-    label(ax, 41, 31, "claims\nlease", size=9.5, color=C["consol"][1])
+    label(ax, 40, 29, "claims lease,\npushes it", size=9.5, color=C["consol"][1])
     arrow(ax, (114, 26), (95, 33), color=C["capture"][1], ls="--")
 
     # protocol strip
@@ -215,8 +223,8 @@ def handover():
     stages = [("1  Prepare", "old agent runs\nhandover-out", "digest"),
               ("2  Join", "new agent reads,\nsummarises, you correct", "capture"),
               ("3  Reconnect", "apps signed in again\non the new provider", "journal"),
-              ("4  Shadow", "both run the job;\nresults compared", "consol"),
-              ("5  Cut over", "you agree; old job\nswitched off", "memory")]
+              ("4  Shadow", "new agent drafts only;\nold one stays live", "consol"),
+              ("5  Cut over", "you approve; old off,\nnew on, first run checked", "memory")]
     for i, (t, s, k) in enumerate(stages):
         x = 4 + i * 31
         box(ax, x, 30, 27, 17, t, k, size=13.5, weight="bold", sub=s)
@@ -228,7 +236,7 @@ def handover():
     ax.plot([37, 156], [13, 13], color=C["memory"][1], lw=6, solid_capstyle="round")
     label(ax, 35, 13, "new agent", size=10.5, ha="right")
     ax.axvspan(97, 128, ymin=0.12, ymax=0.33, color=C["consol"][0], zorder=0)
-    label(ax, 112.5, 25, "overlap: both run", size=10, color=C["consol"][1])
+    label(ax, 112.5, 25, "old live, new drafts only", size=10, color=C["consol"][1])
     label(ax, 80, 4, "Carries over: preferences, rules, learnings, projects, people, job definitions.   "
                      "Does not: sign-ins, running jobs, anything never written down.", size=11, color=INK)
     save(fig, "handover.png")
@@ -239,8 +247,8 @@ def install():
     fig, ax = canvas(15, 5, 150, 50)
     title(ax, "Install in three steps", ymax=50, xmax=150)
     steps = [("1  Copy and make private", "Use this template, or import,\nthen set the repo to Private", "capture"),
-             ("2  Connect your agent", "Give it GitHub access to\nthis one repository only", "journal"),
-             ("3  Paste the init prompt", "It interviews you, registers itself,\nschedules its loops, first commit", "memory")]
+             ("2  Connect your agent", "Access to this one repository;\nprove it with a test commit", "journal"),
+             ("3  Paste the init prompt", "It interviews you and registers;\ncheck the first scheduled run", "memory")]
     for i, (t, s, k) in enumerate(steps):
         x = 3 + i * 50
         box(ax, x, 6, 44, 30, t, k, size=15, weight="bold", sub=s)
@@ -261,9 +269,9 @@ def silos():
         ax.add_patch(FancyBboxPatch((x, 10), 21, 46, boxstyle="round,pad=0,rounding_size=2",
                                     fc="#f4f5f7", ec=C["agent"][1], lw=1.5))
         label(ax, x + 10.5, 51, n, size=12.5, color=INK, weight="bold")
-        for j, t in enumerate(["preferences", "jobs", "learnings", "history"]):
+        for j, t in enumerate(["preferences", "jobs", "learnings", "context"]):
             box(ax, x + 2, 39 - j * 7.5, 17, 5.6, t, "agent", size=9.5, r=1)
-        label(ax, x + 10.5, 13.5, "lost on switch", size=9.5, color=C["digest"][1])
+        label(ax, x + 10.5, 13.5, "stays behind", size=9.5, color=C["digest"][1])
     # divider
     ax.plot([79, 79], [8, 64], color="#d5dbe3", lw=1.5)
     # after
@@ -271,8 +279,9 @@ def silos():
     ax.add_patch(FancyBboxPatch((100, 22), 40, 30, boxstyle="round,pad=0,rounding_size=2.5",
                                 fc=C["memory"][0], ec=C["memory"][1], lw=2))
     label(ax, 120, 44, "Your private repo", size=13.5, color=INK, weight="bold")
-    label(ax, 120, 35.5, "preferences · rules · jobs\nlearnings · people · history", size=10.5, color=MUTED)
-    label(ax, 120, 27, "plain Markdown + JSON", size=10, color=C["memory"][1])
+    label(ax, 120, 36, "what agents wrote down:\npreferences · rules · job definitions\nlearnings · people · open loops", size=9.5, color=MUTED)
+    label(ax, 120, 25.5, "plain Markdown + JSON", size=10, color=C["memory"][1])
+    label(ax, 120, 1.8, "Sign-ins and running schedules still stay with each provider.", size=9.5, color=C["digest"][1])
     for (x, y), n in zip([(84, 52), (142, 52), (113, 6)], ["Agent A", "Agent B", "Agent C"]):
         box(ax, x, y, 15, 7, n, "agent", size=11, weight="bold")
     arrow(ax, (99, 54), (104, 52), color=C["memory"][1], style="<|-|>")
@@ -305,9 +314,8 @@ def cover():
         arrow(ax, (x - 15, 31.5), (x - 1, 31.5), color="#e8edf4", lw=2)
         arrow(ax, (x + 11, 31.5), (x + 18, 31.5), color="#e8edf4", lw=2)
     ax.text(8, 66, "Baton", fontsize=46, weight="bold", color="white", ha="left", va="center")
-    ax.text(8, 56, "A portable memory for personal AI agents that learns with you, travels with you and works across providers",
+    ax.text(8, 56, "A handover diary for personal AI agents, kept in a private repository you own",
             fontsize=15, color="#c9d4e3", ha="left", va="center")
-    ax.text(8, 8, "Remember  ·  Learn  ·  Hand over  ·  Run in parallel", fontsize=13, color="#8fa3bf", ha="left", va="center")
     save(fig, "cover.png")
 
 

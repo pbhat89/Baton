@@ -2,9 +2,12 @@
 
 > The one page a new agent reads first. Rewritten by the nightly consolidation, kept under about 600 words. Anything longer belongs in the files it links to.
 
-**Last consolidated:** not yet (run `prompts/init.md`)
-**Consolidated by:**
+**Last verified refresh:** not yet (run `prompts/init.md`)
+**Refreshed by:**
+**Newest commit read:**
 **Owner time zone:**
+
+> If the last verified refresh is more than 36 hours old, treat this page as stale and read the journals since then.
 
 ## Who I work for
 

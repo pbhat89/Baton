@@ -3,8 +3,8 @@
 baton.py: small helpers for a Baton diary. Python 3.9+, standard library only.
 
 Commands
-  check                      scan for secrets, validate JSON files, flag job ownership clashes
-  status                     show registered agents, their cursors, job owners and active leases
+  check                      flag common secret patterns, validate JSON files, flag some ownership clashes
+  status                     show registered agents and cursors, job owners from JOBS.md, live leases
   new-day --agent ID         create today's journal file for an agent (owner's time zone)
   lease claim JOB --agent ID [--hours N]
   lease release JOB --agent ID
@@ -115,7 +115,8 @@ def cmd_check(root: Path) -> int:
     # 2. JSON files
     manifest = load_json(root / "baton.json", problems)
     leases = load_json(root / "memory" / "jobs" / "leases.json", problems)
-    for path in (root / "memory" / "events").glob("*.jsonl"):
+    event_files = sorted((root / "memory" / "events").rglob("*.jsonl"))
+    for path in event_files:
         for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if not line.strip():
                 continue
@@ -141,6 +142,15 @@ def cmd_check(root: Path) -> int:
                 warnings.append(f"agent '{aid}' has no ledger at memory/agents/{aid}.md")
         if manifest.get("initialised") and not manifest.get("owner", {}).get("visibility_confirmed_private"):
             warnings.append("baton.json: repository privacy has not been confirmed")
+
+    # 3b. event lanes: memory/events/YYYY-MM/<agent>.jsonl
+    eroot = root / "memory" / "events"
+    for path in event_files:
+        rel = path.relative_to(eroot)
+        if len(rel.parts) != 2 or not re.fullmatch(r"\d{4}-\d{2}", rel.parts[0]):
+            warnings.append(f"event file outside a monthly folder (expected events/YYYY-MM/<agent>.jsonl): memory/events/{rel}")
+        elif agent_ids and path.stem not in agent_ids:
+            warnings.append(f"events written by unregistered agent '{path.stem}': memory/events/{rel}")
 
     # 4. journal lanes: memory/journal/YYYY-MM-DD/<agent>.md
     jroot = root / "memory" / "journal"
@@ -200,6 +210,21 @@ def cmd_check(root: Path) -> int:
 # ---------------------------------------------------------------------------
 # status
 # ---------------------------------------------------------------------------
+def read_jobs(root: Path):
+    """Return rows of memory/jobs/JOBS.md as dicts (id, owner, cadence, status, shadow_of)."""
+    jobs_md = root / "memory" / "jobs" / "JOBS.md"
+    rows = []
+    if not jobs_md.exists():
+        return rows
+    for line in jobs_md.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 8 or cells[0] in ("id", "") or set(cells[0]) <= {"-"}:
+            continue
+        rows.append({"id": cells[0], "owner": cells[2], "cadence": cells[3],
+                     "status": cells[4], "shadow_of": cells[7]})
+    return rows
+
+
 def cmd_status(root: Path) -> int:
     manifest = json.loads((root / "baton.json").read_text(encoding="utf-8"))
     print(f"owner: {manifest.get('owner', {}).get('alias') or '(not set)'}  "
@@ -216,13 +241,34 @@ def cmd_status(root: Path) -> int:
             if rows:
                 cursor = rows[-1].split("|")[2].strip()
         print(f"  {agent.get('id'):<12} status={agent.get('status', '-'):<10} cursor={cursor}")
+    print("\njobs (from memory/jobs/JOBS.md; check the real scheduler before trusting a status):")
+    jobs = read_jobs(root)
+    for job in jobs:
+        shadow = f"  shadow of {job['shadow_of']}" if job["shadow_of"] else ""
+        print(f"  {job['id']:<26} owner={job['owner'] or '-':<10} {job['status'] or '-':<11} {job['cadence']}{shadow}")
+    if not jobs:
+        print("  (none)")
     leases = json.loads((root / "memory" / "jobs" / "leases.json").read_text(encoding="utf-8"))
-    print("\nleases:")
-    for lease in leases.get("leases", []) or [{}]:
-        if lease:
-            print(f"  {lease['job']:<24} {lease['agent']:<10} until {lease['until']}")
+    now = datetime.now(timezone.utc)
+    live, expired = [], 0
+    for lease in leases.get("leases", []):
+        try:
+            until = datetime.fromisoformat(lease["until"])
+        except (KeyError, ValueError):
+            continue
+        if until.tzinfo is None:
+            until = until.replace(tzinfo=timezone.utc)
+        if until > now:
+            live.append(lease)
         else:
-            print("  (none)")
+            expired += 1
+    print("\nlive leases (as of the last pull):")
+    for lease in live:
+        print(f"  {lease['job']:<26} {lease['agent']:<10} until {lease['until']}")
+    if not live:
+        print("  (none)")
+    if expired:
+        print(f"  ({expired} expired lease record(s) ignored)")
     return 0
 
 
@@ -268,7 +314,9 @@ def cmd_lease(root: Path, action: str, job: str, agent: str, hours: float) -> in
             "claimed": now.isoformat(timespec="seconds"),
             "until": (now + timedelta(hours=hours)).isoformat(timespec="seconds"),
         })
-        print(f"claimed: {job} by {agent} for {hours}h. Commit and push now so other agents see it.")
+        print(f"claimed locally: {job} by {agent} for {hours}h.\n"
+              "This only changed your local file. Commit and push it now; the claim counts only once the push succeeds.\n"
+              "If the push is rejected, pull, run this again, and stop if another agent now holds the job.")
     else:
         before = len(keep)
         keep = [l for l in keep if not (l["job"] == job and l["agent"] == agent)]

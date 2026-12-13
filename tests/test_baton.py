@@ -54,6 +54,30 @@ class BatonTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("more than one owner", result.stdout)
 
+    def test_event_lane_layout(self):
+        ev = self.tmp / "memory" / "events"
+        (ev / "2026-12").mkdir(parents=True, exist_ok=True)
+        good = '{"ts": "2026-12-13T22:00:00+08:00", "agent": "claude", "type": "job.run"}\n'
+        (ev / "2026-12" / "claude.jsonl").write_text(good)
+        self.assertNotIn("monthly folder", run(self.tmp, "check").stdout)
+        (ev / "2026-12.jsonl").write_text(good)
+        self.assertIn("monthly folder", run(self.tmp, "check").stdout)
+
+    def test_bad_event_line_fails(self):
+        ev = self.tmp / "memory" / "events" / "2026-12"
+        ev.mkdir(parents=True, exist_ok=True)
+        (ev / "claude.jsonl").write_text("not json\n")
+        self.assertEqual(run(self.tmp, "check").returncode, 1)
+
+    def test_status_lists_jobs_and_skips_expired_leases(self):
+        leases = self.tmp / "memory" / "jobs" / "leases.json"
+        leases.write_text(json.dumps({"leases": [
+            {"job": "old-job", "agent": "a", "claimed": "2020-01-01T00:00:00+00:00", "until": "2020-01-01T02:00:00+00:00"}]}))
+        out = run(self.tmp, "status").stdout
+        self.assertIn("nightly-consolidation", out)
+        self.assertNotIn("old-job", out)
+        self.assertIn("1 expired", out)
+
     def test_new_day_creates_lane(self):
         run(self.tmp, "new-day", "--agent", "claude")
         self.assertTrue(list((self.tmp / "memory" / "journal").glob("*/claude.md")))

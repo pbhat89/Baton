@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.2.0 (2026-12-13)
+
+Changes after an outside review of 0.1.0.
+
+- **Events and feedback are now per agent.** Events go to `memory/events/YYYY-MM/<agent-id>.jsonl`; feedback goes into each journal's `## Feedback` section and the consolidating agent copies it into `feedback/feedback.md`. No agent appends to a file another agent appends to.
+- **Leases count only once pushed.** `AGENTS.md`, `docs/MULTI_AGENT.md` and `prompts/nightly.md` now require the claim to be committed and pushed before work starts, describe renewal and expiry, and call leases best-effort coordination rather than a lock.
+- **Shadowing is draft-only**, and `docs/HANDOVER.md` has a step-by-step cutover, a rollback, and what to do when the old account is already gone.
+- **Learning outcomes are explicit:** yes confirms, no retires, no answer expires after being asked twice. Agents never retire a confirmed learning or a rule without asking.
+- **Honest about enforcement.** `AGENTS.md`, the README and the docs now say plainly that the rules are instructions agents follow, not controls the repository enforces.
+- **Setup proves writes.** The init prompt starts with a test commit you check on GitHub, and scheduled jobs stay `configured` until you have seen a scheduled run's commit.
+- **Stale digest handling.** `HANDOVER.md` records the last verified refresh; the morning job flags a digest older than 36 hours; the nightly job has a fallback when the cursor is missing.
+- **Privacy:** what a private repository does and does not protect, start-small advice, and rotate a leaked credential before rewriting history.
+- **Adapters:** a capability table (read, write, scheduled access, fallback) with test dates.
+- **`baton.py status`** now lists job owners from `JOBS.md` and hides expired leases; `lease claim` says plainly that the claim is local until pushed. The checker validates the new event layout. Nine tests.
+- Diagrams redrawn to match.
+
 ## 0.1.0 (2026-12-13)
 
 First public version.

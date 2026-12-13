@@ -6,6 +6,8 @@ Schedule this daily at the owner's chosen time. It runs without the owner presen
 
 Follow `AGENTS.md`. Pull the diary. Read `memory/HANDOVER.md`, `memory/world/open-loops.md`, `memory/jobs/JOBS.md`, and yesterday's journals from every agent.
 
+If the "Last verified refresh" in `HANDOVER.md` is more than 36 hours old, treat the digest as stale: say so at the top of today's journal, rely on the journals and events instead, and tell the owner in one line that the nightly consolidation has not run.
+
 Then:
 
 1. Create or open `memory/journal/<today>/<agent-id>.md` and write the `## Morning` section: what is due today, what is blocked and on whom, which of your jobs run today.

@@ -1,4 +1,2 @@
 {"ts": "2026-11-14T19:02:00+00:00", "agent": "chatgpt", "type": "agent.joined", "ref": "chatgpt", "status": "verified", "summary": "Joined as shadow for weekly-meal-plan"}
 {"ts": "2026-11-16T17:04:00+00:00", "agent": "chatgpt", "type": "job.run", "ref": "weekly-meal-plan-shadow", "status": "attempted", "summary": "First shadow run; plan differed from claude's on two meals"}
-{"ts": "2026-11-17T20:11:00+00:00", "agent": "claude", "type": "learning.confirmed", "ref": "L1", "status": "verified", "summary": "Alex confirmed no mushrooms"}
-{"ts": "2026-11-20T22:06:00+00:00", "agent": "claude", "type": "job.run", "ref": "nightly-consolidation", "status": "verified", "summary": "Read 2 journals, 3 events; HANDOVER rewritten"}

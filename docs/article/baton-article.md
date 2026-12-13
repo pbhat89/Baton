@@ -1,226 +1,237 @@
 <!--
-Title: Baton: A Portable Memory for Personal AI Agents
-Subtitle: How my own agent's handover diary became an open blueprint, so what an agent learns about you can move with you, or be shared by several agents at once
+Title: Baton: A Handover Diary for My Personal AI Agents
+Subtitle: What two AI agents can share through a private GitHub repository, how they learn from my feedback, and what still has to be set up again
 Tags: AI Agents, Personal AI, Agent Memory, Open Source, GitHub, Agentic AI
 Images (all Image by Author, generated with matplotlib; source in the repo at docs/images/src/make_diagrams.py):
-  - ../images/cover.png, hero
-  - ../images/silos.png, memory per provider vs a diary you own
-  - ../images/architecture.png, capture, journal, consolidation, long-term memory, digest
-  - ../images/loops.png, capture loops and the self-learning loop
-  - ../images/multi-agent.png, lanes, leases and the six-step write
-  - ../images/handover.png, the five-stage handover
-  - ../images/install.png, three install steps
-Repo link: https://github.com/pbhat89/baton
+  - assets/cover.png, hero
+  - assets/silos.png, what moves and what stays behind
+  - assets/architecture.png, capture, per-agent files, consolidation, long-term memory, digest
+  - assets/loops.png, capture loops and the self-learning loop with yes, no and no-answer branches
+  - assets/multi-agent.png, own files, pushed leases and the six-step write
+  - assets/handover.png, the five-stage handover with a draft-only shadow
+  - assets/install.png, three install steps
+Repo link: https://github.com/pbhat89/baton (release v0.2.0)
 -->
 
-# Baton: A Portable Memory for Personal AI Agents
+# Baton: A Handover Diary for My Personal AI Agents
 
-*How my own agent's handover diary became an open blueprint, so what an agent learns about you can move with you, or be shared by several agents at once.*
+*What two AI agents can share through a private GitHub repository, how they learn from my feedback, and what still has to be set up again.*
 
 <p class="by">Prateek Bhatnagar · December 2026</p>
 
 ![Baton cover: three agents passing one notebook](../images/cover.png)
 *Image by Author*
 
-For the last couple of months I have been running a personal agent. It prepares my morning briefing, keeps an eye on things I asked it to watch, reminds me of what I would otherwise forget, and slowly learns how I like things done. Early on I lost the full history of an earlier assistant after an account change, and with it weeks of context I had built up without thinking about it. That was the itch. From then on I asked the agent to keep a private GitHub repository as its handover file: what it knows about me, what it runs, what is still open, updated every night.
+For the last couple of months I have been running a personal agent. It prepares my morning briefing, keeps an eye on things I asked it to watch, and reminds me of what I would otherwise forget. Early on I lost the full history of an earlier assistant after an account change. The preferences and corrections I had given it over weeks were simply gone, and I had to explain myself again to the next one. That was the itch. From then on I asked my agent to keep a private GitHub repository as its handover file: what it knows about me, what it runs, what is still open, updated every night.
 
-A few weeks later I added a second agent from a different provider to work alongside the first. Both now read and write the same repository. Somewhere in that process it became clear the repository was the most valuable part of the setup, more than either agent. So I took the design, stripped out everything personal, improved the parts that had caused me trouble, and turned it into an open framework anyone can fork. I called it **Baton**, after the thing a relay runner hands to the next one.
+A few weeks later I added a second agent from a different provider, and both now read and write that repository. Along the way it became clear that the repository was the part I valued most, more than either agent. So I took the design, removed everything personal, fixed the parts that had caused me trouble, and published it as an open template called **Baton**, after the thing a relay runner hands to the next one.
 
-The remarks below are my personal take basis running this setup daily across two providers. There is no promotion of any provider here, and the framework is free to fork and change.
+I built this for my own use and have run it with two agents. It is a design and a set of files, not a product, and what follows is my personal take basis that experience.
 
-## Why memory is the part that matters
+## What the diary actually looks like
 
-A new personal cloud agent seems to arrive every few weeks, from the big labs and from startups. That is good news for us as users. It also means most of us will not stay with one agent for years. We will try a new one, keep two for different jobs, or move when a better one comes along.
+Before any architecture, here is what an agent writes. These lines are from the fictional example diary in the repo, for a teacher called Alex.
 
-The problem is where the value of a personal agent sits. On day one it is a capable stranger. After three months it knows your preferences, the people who matter, the jobs it runs for you, and the twenty small corrections you gave it along the way. That compounding is the product, and today it mostly lives inside one provider. Switch, and you start again from zero.
+The one-page digest every agent reads first:
 
-![Today each provider keeps its own silo; with Baton the memory lives in a repository you own](../images/silos.png)
+```markdown
+**Last verified refresh:** 2026-11-20 22:06 Europe/London, by claude
+
+## Rules that always apply
+- "Never confirm anything with the contractor without asking me first." [stated 2026-11-02]
+
+## What is open
+- Contractor asked on 18 Nov to move the fitting date; Alex to choose 2 or 9 Dec.
+```
+
+A line of feedback, kept in Alex's words with the date and the agent that heard it:
+
+```markdown
+- 2026-11-16 [chatgpt] meal plan: "No mushrooms, ever. Claude already knows this."
+```
+
+And the learning that came out of it, with its source and Alex's decision:
+
+```markdown
+| L1 | Meal plans should leave out mushrooms | feedback 2026-11-16 | claude | confirmed | 2026-11-17, Alex in chat |
+```
+
+That is most of the idea. Plain text, readable on a phone, and every line says where it came from: `[stated]` by the owner, `[inferred]` by an agent, or `[verified]` at its source.
+
+## What moves, and what does not
+
+![Without a shared diary, each provider keeps its own silo; with one, what agents write down lives in a repository you own](../images/silos.png)
 *Image by Author*
 
-I think of it the way a job handover works. A good person leaving a role writes things down, the new joiner reads it and asks questions, and for a couple of weeks both are around. Nobody expects the new joiner to rediscover everything. Agents deserve the same, and so do we.
+I want to be precise here, because "portable memory" can promise more than it delivers. What moves to the next agent is what agents wrote down: preferences, standing rules, learnings, projects, people as relationship context, open loops, and the definitions of the jobs they run for you.
 
-## What I wanted from it
+What does not move: sign-ins to your apps, the schedules running inside each provider, and anything an agent kept only in its own memory. A new agent still has to be connected to your calendar and still has to recreate its scheduled jobs. The diary tells it exactly what to recreate. It does not recreate them for it.
 
-Before building anything I wrote down what the repository had to do, mostly from what had gone wrong in my own setup.
+I think of it as a job handover. A good person leaving a role writes things down, the new joiner reads it and asks questions, and for a while both are around. Nobody expects the new joiner to rediscover everything, and nobody expects them to inherit their predecessor's building pass either.
 
-1. **I own it.** Plain files in a repository under my account, not a feature of any one product.
-2. **Readable on a phone.** If an agent writes something wrong about me, I should be able to fix it with one edit while standing in a queue.
-3. **Any agent can use it.** No SDK, no server. If an agent can read and write GitHub, it can join. If it cannot, I can paste files in and out.
-4. **It remembers and learns.** Memory that gets better with feedback, with me as the one who confirms what it learned.
-5. **Several agents can share it without clashing.** This one came straight from experience: the most common failure I had was two agents doing the same job twice.
-6. **No secrets, ever.** No passwords, codes or account numbers in the files, whatever happens.
+## How it works
 
-## A primer
-
-A handful of terms carry the rest of the article.
-
-- **Journal.** Short-term capture. One file per agent per day, append only, so two agents never write to the same file.
-- **Consolidation.** Once a day, one agent reads everything captured since it last looked and updates long-term memory. Capture all day, sort at night.
-- **Handover digest.** `HANDOVER.md`, a single page rewritten every night. The first thing any agent reads.
-- **Provenance tags.** Every durable line says where it came from: `[stated]` by me, `[inferred]` by an agent, or `[verified]` at its source, with a date.
-- **Lease.** A short claim on a shared job ("I am running tonight's consolidation until midnight") so two agents never run it at once.
-- **Shadowing.** A new agent runs its own copy of a job alongside the original, until I agree to switch.
-
-## The architecture
-
-![Baton architecture: capture, short-term journal, consolidation, long-term memory and the one-page digest](../images/architecture.png)
+![Capture, per-agent files, nightly consolidation, long-term memory and the one-page digest](../images/architecture.png)
 *Image by Author*
 
 There are five stages, from left to right.
 
-**Capture.** Four sources feed the diary: conversations with me, the apps an agent is connected to (calendar, mail, trackers), events such as a job running or failing, and my feedback. Agents record what matters about each, a deadline or a decision, not the raw content of my mail.
+**Capture.** Four things feed the diary: conversations with me, the apps an agent is connected to (calendar, mail, task trackers), events such as a job running or failing, and my feedback. Agents record what matters, a deadline or a decision, not the raw content of my mail.
 
-**Short-term.** Capture goes into the journal and in a monthly event log, one JSON line per event. Both are append only. This is the main reason several agents can share a diary safely, because appends to different files, or different lines, merge cleanly in Git.
+**Daily notes, one file per agent.** Each agent writes a journal file per day and an event file per month, and no other agent writes to them. My feedback goes into a section of the journal of whichever agent heard it. Because agents append only to their own files, two agents working at the same time rarely touch the same file.
 
-**Consolidate.** Once a day the agent holding the consolidation lease reads everything since its cursor (the last commit it fully read), merges duplicates, retires stale items, and makes small edits to long-term memory. It is the only routine writer of shared files, which keeps conflicts rare.
+**Nightly consolidation.** Once a night, one agent reads everything written since the last commit it read (its "cursor"), merges duplicates, and makes small edits to long-term memory. It is the only agent that routinely edits shared files, which keeps conflicts rare.
 
-**Long-term memory.** Five folders that change at different speeds. Profile and rules (who I am, how I like things done, standing rules in my own words). World (projects, people as relationship context only, open loops). Jobs and leases (every scheduled job, one owner each, with a status word). Connectors (which app is connected to which agent, never credentials). Learnings (what agents learned from feedback, each with its source and status).
+**Long-term memory.** Five folders that change at different speeds: profile and rules in my own words; projects, people and open loops; jobs with their owner and status; which apps are connected to which agent (never credentials); and learnings, each with its source and status.
 
-**Digest.** `HANDOVER.md` is the answer to "I am new here, what do I need to know?" It fits on one screen, and everything else is one link away.
+**Digest.** `HANDOVER.md` answers "I am new here, what do I need to know?" It fits on one screen, carries the time of its last verified refresh, and links to everything else. If that time is more than 36 hours old, the morning job flags the page as stale instead of trusting it.
 
-Each agent also keeps a ledger: what it can do, which jobs it owns or shadows, and its catch-up cursor. The cursor is what makes catch-up cheap, since an agent only reads what changed since then.
+> **For engineers:** journals live at `memory/journal/YYYY-MM-DD/<agent>.md`, events at `memory/events/YYYY-MM/<agent>.jsonl`, and each agent's cursor in `memory/agents/<agent>.md`. Shared files are edited routinely only by the agent holding the `nightly-consolidation` lease. Nothing runs by itself: each agent's own scheduler runs the prompts in `prompts/`, and the repository only stores what they write.
 
 ## How it remembers and learns
 
-This is the part I care about most, and where I spent the most time.
+This is the part I care about most.
 
-![The capture loops on the left and the self-learning loop on the right](../images/loops.png)
+![Capture loops on the left; the self-learning loop on the right with yes, no and no-answer branches](../images/loops.png)
 *Image by Author*
 
-Four loops keep memory current. On-event capture appends as things happen. A daily capture plans the morning and logs the evening. The nightly consolidation turns raw capture into memory. A weekly review is where feedback becomes learning. All of them are quiet by default: an agent messages me only when something needs me, a failure, a decision or a deadline. A "nothing changed" message is not a message.
+Four loops keep memory current. Agents capture as things happen, plan in the morning and log in the evening, the nightly job consolidates, and a weekly review turns feedback into learning. All of them are quiet by default. An agent messages me only when something needs me: a failure, a decision or a deadline.
 
-Personalisation sits in the profile. Preferences and rules are written in my own words and tagged with the date I said them, and every agent that reads the diary applies them. A new agent does not need three weeks to work out that I do not want promotional suggestions, because the line is already there, quoted.
+Personalisation sits in the profile. Preferences and rules are written in my words and dated, and every agent that reads the diary applies them. A new agent does not need three weeks to work out that I only want messages when something needs me, because that line is already there.
 
-Feedback is kept verbatim in its own file, with the date and the agent that heard it. That sounds minor. In practice it is the raw material for everything else, and keeping my exact words stops an agent from slowly paraphrasing my preference into something I never said.
+The self-learning loop runs once a week. I want to be clear about what it is: an agent following a prompt and writing to files. Nothing changes inside any model.
 
-The self-learning loop runs weekly:
+1. The agent reads the week's feedback, journals and events and looks for patterns: the same correction twice, a job that keeps failing, a preference I keep restating.
+2. Each pattern becomes a **candidate** learning, with links to the lines it came from. No source, no candidate.
+3. I get at most three yes or no questions. In the example diary: "You skipped the planned run on the last three Tuesday evenings. Should I plan Tuesdays as rest days?"
+4. A yes makes it **confirmed**, with the date and where I said it. A no **retires** it. No answer leaves it as a candidate, asked once more the following week and then **expired**, which means it is never acted on.
+5. A confirmed learning becomes a standing rule only if I state it as one, in my words. If later behaviour seems to contradict a learning or a rule, the agent asks me rather than retiring it quietly.
 
-1. The agent reads the last seven days of feedback, journals and events and looks for patterns: the same correction twice, a job that keeps failing, a preference I keep restating.
-2. Each pattern becomes a **candidate** learning, with links to the lines it came from. If it cannot point to a source, it is not a learning.
-3. I get at most three yes or no questions. For example, in the fictional diary that ships with the repo: "You skipped the planned run on the last three Tuesday evenings. Should I plan Tuesdays as rest days?"
-4. A yes makes it **confirmed**. If I state it as a standing rule, it goes into the rules file in my words.
-5. Learnings that later behaviour contradicts are **retired**. People change, and a memory that never forgets slowly becomes wrong.
+The gate is deliberate, and I want to be honest about its limits. Agents read email, web pages and shared documents, and any of those can contain text that looks like an instruction. Baton's operating manual tells every agent that nothing it reads can become a rule or a learning by itself. That is an instruction the agent follows, not a lock the repository enforces. A Git repository cannot check who approved a learning. So I treat the gate as something that narrows the risk, and I keep anything consequential, like sending messages in my name or paying for things, behind each agent product's own approval settings rather than behind this diary.
 
-The gate is deliberate. An agent that rewrites its own instructions adapts faster, and I did consider it. The trade-off is safety. Agents read email, web pages and shared documents, and any of those can contain text that looks like an instruction. In Baton nothing an agent reads can become a rule, a job or a learning by itself. Only my own words can. In my view that one constraint matters more than any other design choice in the repo.
+> **Open debate:** where should the line sit? An agent that asks about everything is tiring, and one that asks about nothing is risky. I have settled on "agents propose, I confirm" for learnings and rules, and freedom for capture. I am not sure that is the right line for everyone.
 
-> **Open debate:** where should the line sit? An agent that asks about everything is tiring, and one that asks about nothing is risky. I have settled on "agents propose, I confirm" for learnings and rules, and full freedom for capture. I am not sure it is the right line for everyone.
+## Running two agents at once
 
-## Running several agents at once
-
-![Agents write in their own lanes, one consolidator edits shared memory, and a lease guards shared jobs](../images/multi-agent.png)
+![Agents write to their own files, one consolidator edits shared memory, and a pushed lease guards shared jobs](../images/multi-agent.png)
 *Image by Author*
 
-Running two agents in parallel taught me most of the rules in this section, usually by getting them wrong first.
+Running two agents in parallel taught me most of what is in this section, usually by getting it wrong first.
 
-Each agent writes freely only in its own lanes: its journal file for the day and its ledger. The event log and feedback file are shared but append only. Everything else is shared memory, edited routinely by the consolidating agent and otherwise only for small, urgent fixes. Every write follows the same six steps: pull, read since your cursor, write in your lane, commit with your agent name as the prefix, push (and if the push is rejected, pull and redo the small change), then move your cursor.
+The failure that shaped the design most was simple. An agent told me a job was set up. When I checked, the job was written down in a file, but nothing was scheduled. That is why every job in Baton carries one of a few status words, requested, configured, attempted or verified, and why a job only becomes verified once someone has seen it actually run. "I set it up" and "I saw it run" are different claims. The same lesson came back when I moved some jobs to the second agent: its scheduled runs could not open the repository at all, even though the same agent could in a conversation. Those runs now only send a short "catch-up due" signal to a session that can. It works, and I have written it down as the workaround it is.
 
-Shared jobs use leases. Git is not a lock server, so two agents could in theory claim the same job within seconds of each other. The second push is rejected, re-reads the lease file, sees the other claim and stands down. For a job that runs once a night that is enough. For agents coordinating second by second, it would not be.
+Every write follows the same six steps: pull, read since your cursor, write in your own files, commit with your agent name as the prefix, push (if the push is rejected, pull, re-read, and check your entry is not already there before adding it again), then move your cursor.
 
-When two agents record different facts, the consolidator keeps both with their sources and adds the question to the digest. It does not pick a winner. I settle it, and my answer becomes the stated fact.
+Shared jobs, like the nightly consolidation, use a lease: a temporary claim on a job, written in a small file. An agent's claim counts only once it has pushed that claim to the repository. If two agents try at nearly the same moment, the second push is rejected; that agent pulls, sees the other claim, and stops. Leases expire, so an agent that stalls cannot block a job for ever. This is best-effort coordination on top of Git, not a lock. It makes double runs rare for jobs that run once a day. It does not guarantee a job runs exactly once, and it would be the wrong tool for agents that coordinate second by second.
 
-Two status rules came directly from my own setup, and I would keep them even if I dropped everything else. First, files describe and schedulers run. A job written in `JOBS.md` is documentation, and an agent has to check the real scheduler before it claims anything is running. Second, every job and task carries one of a few honest status words: requested, configured, attempted or verified. "I set it up" and "I saw it run" are different claims, and the difference showed up more often than I expected.
+When two agents record different facts, the consolidating agent keeps both with their sources and adds the question to the digest. It does not pick a winner. I settle it.
 
 ## Handing over
 
-![Prepare, join, reconnect, shadow, cut over](../images/handover.png)
+![Prepare, join, reconnect, a draft-only shadow, then cut over](../images/handover.png)
 *Image by Author*
 
-A handover has five stages. The leaving agent prepares: a full consolidation, the exact state of every job it owns, and notes to its successor. The new agent joins, reads the diary and summarises back what it understood, and I correct it. Apps are reconnected on the new provider, because sign-ins never transfer. For each job it will take over, the new agent shadows the original and records the results. When the two match for a few runs and I agree, it becomes the owner of record and I switch the old job off.
+A handover has five stages. The leaving agent **prepares**: a full consolidation, the exact state of every job it owns, and notes to its successor. The new agent **joins**, reads the diary and tells me in a few lines what it understood, and I correct it. I **reconnect** apps on the new provider, because sign-ins never transfer.
 
-What carries over is everything written down: preferences, rules, learnings, projects, people, job definitions and their history. What does not is sign-ins, running jobs, and anything an agent kept only in its own memory. The diary is only as good as the nightly consolidation that fills it.
+Then the new agent **shadows** each job it will take over, in draft-only mode. It writes its output to its own journal and nothing else: no messages, no bookings, no changes outside the diary. The old agent stays live.
+
+Finally I **cut over**, one job at a time. Changing a line in a file does not stop or start anything, so the order matters: compare the drafts with the real results, approve the switch, turn the old job off in the old scheduler and check it is gone, turn the new one on, and check its first live run before marking it verified. If that first run goes wrong, I turn the old job back on and try again later.
+
+If the old account is already gone, there is nothing to prepare and no scheduler to switch off. In that case I revoke its access to the repository from GitHub's side, so it cannot write any more, and start from the diary as it stood at its last verified refresh. That is exactly the situation that started all of this.
+
+## Before you try it
+
+> **A short safety note.** A private repository is private from the public, not from the agents and providers you connect to it; each of them can read it and may keep copies. Start with the fictional example or a few harmless preferences. Write decisions and preferences, not conversations. Leave work matters and other people's sensitive details out by default. Never store passwords, codes or account numbers. And remember that deleting a line removes it from the current files, not from Git history, existing clones or copies a provider already read. If a credential ever ends up in the diary, rotate it first, then clean up the history.
 
 ## Getting started: setting it up for yourself
 
-![Copy and make private, connect your agent, paste the init prompt](../images/install.png)
+![Make a private copy, connect your agent and prove it can write, paste the init prompt](../images/install.png)
 *Image by Author*
 
-You need three things: a GitHub account, a personal agent that can read and write a GitHub repository (through a connector, an app or a coding environment), and ideally an agent that can run scheduled tasks. Without scheduling it still works; the agent simply captures at the end of each conversation instead of on a timer. The first agent takes about fifteen minutes to set up, and each one after that about five.
+You need a GitHub account and a personal agent that can read and write a GitHub repository, through a connector, an app or a coding environment. Scheduling helps but is optional; without it, the agent captures at the end of each conversation instead of on a timer. If your agent cannot reach GitHub at all, there is a paste mode where you copy files in and out yourself.
 
 ### 1. Make your own private copy
 
-On the [Baton repository](https://github.com/pbhat89/baton), choose **Use this template**, then **Create a new repository**. Give it any name you like and set it to **Private**.
+On the [Baton repository](https://github.com/pbhat89/baton), choose **Use this template**, then **Create a new repository**. Give it any name and set it to **Private**. I would avoid a plain fork, because GitHub does not let you make a fork of a public repository private.
 
-I'd avoid a plain fork here. GitHub does not let you make a fork of a public repository private, and this repository is going to hold things about you. If you want to pull future template updates, the install guide in the repo shows how to keep a fork for updates and a separate private copy for your diary.
+### 2. Connect your agent, and prove it can write
 
-### 2. Connect your agent to that one repository
+Give your agent read and write access to that one repository, not to your whole account. Then check the one thing that matters: can it write? The first step of the setup prompt asks the agent to commit a small test file containing a phrase you choose. Open the repository on GitHub and confirm the commit arrived. A read in conversation proves much less.
 
-Use your agent's own GitHub connection and give it read and write access to your private copy only, not to everything in your account. Then test it with a harmless read: ask it for the first line of `AGENTS.md`. If it can answer, it can see the diary.
-
-The `adapters/` folder has short notes for Claude and ChatGPT, which I use every day, a Gemini page marked untested, and a **paste mode** for any agent that cannot reach GitHub. In paste mode you copy the files it needs into the conversation, and it hands you back the text to commit.
+The `adapters/` folder has a small table of what I have checked for each agent: reading the private repository, writing to it, whether scheduled runs can reach it, and the fallback. Claude and ChatGPT are the two I use, with the date I last checked; Gemini is marked untested. Products and plans change often, so check yours.
 
 ### 3. Initialise it as your agent's diary
 
-Open `prompts/init.md`, replace the repository placeholder with yours, and paste it into a new conversation. The agent then:
+Open `prompts/init.md`, put in your repository name, and paste it into a new conversation. The agent:
 
-- reads the operating manual, `AGENTS.md`, which tells it where to write, how to sync and what never goes in the repo;
-- asks you a few questions to fill `memory/profile/`, and lists what it already remembers about you so you choose what to copy across;
-- records its own capabilities and connected apps in its ledger under `memory/agents/`;
-- proposes a schedule for the four core jobs (morning plan, evening log, nightly consolidation, weekly review) and creates them only after you agree;
-- writes the first `HANDOVER.md` and makes its first commit.
+- reads the operating manual, `AGENTS.md`, which tells it where to write, how to sync and what never goes in;
+- makes the test commit from step 2;
+- asks you a few questions to fill your profile, and lists what it already remembers about you so you choose what to copy across;
+- records its capabilities and connected apps;
+- proposes a schedule for the four core jobs and creates them only after you agree, marked configured, not verified;
+- writes the first `HANDOVER.md` and commits.
 
-Afterwards, open the repo on GitHub and read what it wrote. This is the most useful five minutes of the whole setup. If anything in your profile is wrong, tell the agent; that correction is your first piece of feedback.
+Then open the repository and read what it wrote. If anything is wrong, tell the agent; that is your first piece of feedback. After the first scheduled run, look for that run's commit. Only then is the job verified.
 
 ### A normal day with it
 
-Once it is running, there is not much to do on your side.
-
-- **Morning:** the agent reads the handover, open loops and yesterday's journals, and writes today's plan in its own journal file. It only messages you if something needs you today.
-- **During the day:** you talk to your agent as you normally would. When you say "remember that I prefer X" or "don't do that again", it goes into `memory/feedback/`.
+- **Morning:** the agent reads the digest and yesterday's notes and plans the day in its own journal. It messages you only if something needs you today.
+- **During the day:** you talk to it as usual. "Remember that I prefer X" or "don't do that again" goes into the Feedback section of its journal.
 - **Evening:** it logs what happened, what changed and what is still open.
-- **Night:** one agent, holding the lease for the job, reads every agent's notes since its last cursor, updates long-term memory and refreshes `HANDOVER.md`.
-- **Weekly:** it looks for patterns across the week's feedback and journals, and asks you about at most three candidate learnings, each as a yes or no question ("You moved three meetings off Friday afternoons. Should I keep them clear?"). A yes makes it a confirmed learning, and a standing rule if you say so in your own words. A no retires it, with a note why.
-
-That weekly yes or no is the whole self-learning loop from your side. It takes a couple of minutes, and it is the reason the agent's rules stay readable.
+- **Night:** the agent holding the lease consolidates everyone's notes and refreshes the digest.
+- **Weekly:** you answer up to three yes or no questions about candidate learnings. That is the whole self-learning loop from your side, and it takes a couple of minutes.
 
 ### Adding a second agent, or switching
 
-Repeat step 2 for the new agent, then paste `prompts/join.md` instead of the init prompt. It reads the diary, tells you in a few lines what it understood (so you can correct it), and asks which jobs it should take on. For any job another agent already runs, it shadows first: it runs the same job without acting and you compare. When you are happy, the old agent releases the lease and the new one claims it. To retire an agent completely, paste `prompts/handover-out.md` into it.
+Repeat step 2 for the new agent, then paste `prompts/join.md`. It reads the diary, tells you what it understood, and asks which jobs it should take on. For anything another agent already runs, it shadows in draft-only mode until you cut over, as above.
 
 ### An optional safety net
 
-The repo ships a small checker with no dependencies, which a GitHub Action also runs on every push:
+The repository includes a small checker with no dependencies:
 
 ```bash
-python scripts/baton.py check     # secrets scan, JSON validity, one owner per job, lease clashes
-python scripts/baton.py status    # who owns what, and each agent's catch-up cursor
-python scripts/baton.py lease claim nightly-consolidation --agent claude
+python scripts/baton.py check     # common secret patterns, JSON validity, some ownership clashes
+python scripts/baton.py status    # agents and cursors, job owners from JOBS.md, live leases
 ```
 
-It is deliberately conservative. A false positive costs a glance; a token in a commit costs a lot more.
-
-If you want to see what a filled diary looks like before you start, `examples/alex/` is a fictional one with two agents, a confirmed learning, a candidate learning and a job being shadowed.
+It flags common mistakes; it cannot prove the diary is clean, and a GitHub Action running it only reports after a push. A fictional example diary in `examples/alex/` shows what a filled one looks like, with two agents, a confirmed learning, a pending one and a job being shadowed.
 
 ## Trade-offs, and when not to use it
 
-**Git over a database.** Every change is versioned, attributed and reversible, and any agent with GitHub access can use it. The cost is latency in minutes, and no real locking. Right for a personal diary, wrong for agents that need to coordinate in real time.
+**Git instead of a database.** Every change is versioned, attributed and reversible, and any agent with GitHub access can use it. The cost is minutes of latency and no real locking. Right for a personal diary, wrong for agents that must coordinate in real time.
 
-**Prompt discipline varies.** Baton relies on agents following `AGENTS.md`. Some follow it closely; some drift after a long session. The checker catches the mechanical mistakes, not the judgement ones, and you still need to skim the digest now and then.
+**It relies on agents following instructions.** Some follow `AGENTS.md` closely, and some drift after a long session. The checker catches mechanical mistakes, not judgement ones, so I still skim the digest now and then.
 
-**Scheduling is uneven.** Not every agent can schedule, and not every scheduled run can reach GitHub. In my own setup one scheduled job could not open the repository directly, so it only sends a short signal to a task that can. It works, but it is a workaround, and I have written it down as one.
+**Scheduling is uneven.** Not every agent can schedule, and not every scheduled run can reach GitHub, as I found out.
 
-**Concentrated risk.** A diary of your life in one place is a target. Keep it private, give each agent access to that repository only, and leave health, money and similar details out unless you have a reason to keep them. Remember that Git history keeps what you delete unless you rewrite it.
+**Concentrated risk.** A diary of your life in one place is a target, and every agent you connect can read it. Keep it private, keep it small, and keep sensitive details out unless you have a reason.
 
-**One person only.** It is not designed for a team. A team version would need privacy boundaries between people, which this does not have.
+**Cost.** Baton itself is free and has no server. Agent subscriptions, scheduled-task features and GitHub Actions minutes on private repositories are separate and may have limits or costs.
 
-> **Food for thought:** tools have started to converge on shared protocols for how agents call them. Memory has not. Should there be an open, portable format for what an agent knows about you, the way there is for contacts or calendars? And when an agent infers something about you that you never said, who owns that inference?
+**One person only.** It is not designed for a team. A team version would need privacy boundaries between people.
 
-## Concluding remark and Learnings
+## What I learned
 
-The real value for me was not the multi-agent part, even though that is the shiny bit. It was being forced to write down, every night, what is true and what is only assumed. A few specific learnings from running this:
+The main lesson for me: the diary can tell the next agent what a job should do, but I still have to check that it actually runs. Most of the design follows from taking that seriously. A few more specific learnings:
 
 1. **Status words keep everyone honest.** Requested, configured, attempted and verified are different states, and an agent that rounds up will eventually tell you something ran when it did not.
-2. **Files describe, schedulers run.** A job in a document is not a job. Check the scheduler.
-3. **Keep the owner gate on learning.** It is slower, and it is the reason an email cannot rewrite your agent's rules.
-4. **One owner per job.** Parallel work is fine; parallel duplicates are what annoyed me most.
-5. **Write it down or lose it.** Anything an agent keeps only in its own memory leaves with it.
+2. **Write it down or lose it.** Anything an agent keeps only in its own memory leaves with it.
+3. **Keep a person in the learning loop.** It is slower, and it is the reason I can read every rule my agents follow.
 
-Future enhancements I am thinking about: an optional search index for large diaries, with the files staying the source of truth; a tested adapter for more agents; and a cleaner way to share a learning between two people without sharing the diary. While this is what I follow, build your own version that works for you, and if you find a better way to do any part of it, I would like to hear about it.
+Things I would like to improve: a tested adapter for more agents, an optional search index for large diaries with the files staying the source of truth, and a cleaner way to share one learning between two people without sharing the whole diary. This is what works for me today. Build your own version, and if you find a better way to do any part of it, I would like to hear about it.
 
-## References
+## References and further reading
 
-[1] Baton repository. https://github.com/pbhat89/baton
+[1] Baton repository, release v0.2.0. https://github.com/pbhat89/baton
 
-[2] P. Bhatnagar, "A Simple Blueprint for Building Software with Agentic Coding", AI Data Philosophy. https://aidataphilosophy.substack.com/p/a-simple-blueprint-for-building-software
+[2] Install guide. https://github.com/pbhat89/baton/blob/main/docs/INSTALL.md
 
-[3] P. Bhatnagar, "Loop engineering: Three loop designs to make an Underwriting Agent get better overtime", AI Data Philosophy. https://aidataphilosophy.substack.com/p/loop-engineering-three-loop-designs
+[3] Fictional example diary. https://github.com/pbhat89/baton/tree/main/examples/alex
 
+[4] Operating manual for agents. https://github.com/pbhat89/baton/blob/main/AGENTS.md
+
+Further reading from my own earlier write-ups, for background only:
+
+[5] P. Bhatnagar, "A Simple Blueprint for Building Software with Agentic Coding", AI Data Philosophy. https://aidataphilosophy.substack.com/p/a-simple-blueprint-for-building-software
+
+[6] P. Bhatnagar, "Loop engineering: Three loop designs to make an Underwriting Agent get better overtime", AI Data Philosophy. https://aidataphilosophy.substack.com/p/loop-engineering-three-loop-designs

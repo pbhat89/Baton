@@ -1,6 +1,6 @@
 # Events
 
-Append-only, one JSON object per line, one file per month: `events/YYYY-MM.jsonl`.
+Append-only, one JSON object per line. One folder per month and one file per agent, so agents never append to the same file: `events/2026-12/claude.jsonl`.
 
 ```json
 {"ts": "2026-12-13T22:05:00+08:00", "agent": "claude", "type": "job.run", "ref": "nightly-consolidation", "status": "verified", "summary": "Consolidated 2 journals, 5 events; HANDOVER.md rewritten"}

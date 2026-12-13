@@ -15,12 +15,12 @@ Four sources feed the diary:
 
 ## 2. Journal and event log: short-term, append only
 
-Raw capture lands in two places that never conflict:
+Raw capture goes into files that belong to one agent each:
 
-- `memory/journal/YYYY-MM-DD/<agent-id>.md`: one file per agent per day, written only by that agent.
-- `memory/events/YYYY-MM.jsonl`: one JSON line per event, appended by any agent.
+- `memory/journal/YYYY-MM-DD/<agent-id>.md`: one file per agent per day, written only by that agent, with a `## Feedback` section for the owner's corrections.
+- `memory/events/YYYY-MM/<agent-id>.jsonl`: one JSON line per event, one file per agent per month.
 
-Append-only lanes are the main reason several agents can share a diary safely. Two agents appending to different files, or adding different lines, merge cleanly in Git.
+Because each agent appends only to its own files, two agents working at the same time rarely touch the same file. Rarely is not never: two sessions of one agent, or urgent edits to a shared file, can still collide, and the sync protocol's re-read and retry handles that.
 
 ## 3. Consolidation: from raw to durable
 
@@ -50,5 +50,5 @@ Each agent has a ledger: capabilities, jobs owned, jobs shadowed, and a catch-up
 
 - **Git over a database.** Every change is versioned, attributed and reversible, and any agent with GitHub access can use it. The cost is latency (minutes, not milliseconds) and no real-time locking. For a personal diary that is the right trade in my view; for agents that coordinate second by second, it is not.
 - **Markdown over a schema.** Humans can read and fix it on a phone. The cost is looser structure; `baton.json`, `leases.json` and the event log are JSON where machines need precision.
-- **One consolidator.** Simpler and conflict-free, at the cost of a single point of failure. The lease expires, so another agent can take over if the owner agent goes quiet.
-- **Owner-gated learning.** Slower to adapt than an agent that rewrites its own instructions, but it cannot be talked into a bad rule by an email it read.
+- **One consolidator.** Simpler and far fewer conflicts, at the cost of a single point of failure. The lease expires, so another agent can take over if the owner agent goes quiet, and the morning job flags a digest that has not been refreshed for more than 36 hours.
+- **Owner-gated learning.** Slower to adapt than an agent that rewrites its own instructions. The gate is an instruction in `AGENTS.md` that agents are asked to follow, not a technical control: nothing in a Git repository can authenticate who approved a learning. It narrows the risk of an agent being talked into a bad rule by an email it read; it does not remove it. Keep anything consequential (payments, sending in your name) behind your agent product's own approval settings, not behind this diary.

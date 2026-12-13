@@ -13,13 +13,19 @@ Because you can read Markdown on your phone, fix a wrong fact with one edit, and
 Journals grow by a few kilobytes a day per agent. Long-term memory stays small because consolidation edits rather than appends. Archive old journal years if the folder gets large.
 
 **Can two agents really work at the same time?**
-Yes, within the limits of Git. They write in separate lanes, shared files have one routine writer, and shared jobs use leases. It is not designed for agents coordinating second by second.
+Yes, within the limits of Git and of the agents following the rules. They write in their own files, shared files have one routine writer, and shared jobs use leases that count only once pushed. That makes collisions and double runs rare, not impossible. It is not designed for agents coordinating second by second.
 
 **What about agents that cannot schedule?**
 They run the evening capture at the end of each working session. If no agent in your setup can schedule, consolidation happens whenever you ask for it.
 
 **Is this safe?**
-Safer than leaving everything inside one provider, in my view, but only if your repository is private, you never store credentials, and you keep the owner-gated rule in place. Read [PRIVACY.md](PRIVACY.md).
+It is a set of files and instructions, so it is as safe as the agents that follow them and the access you give them. Keep the repository private, never store credentials, give each agent access to this one repository only, and keep anything consequential (payments, sending in your name) behind your agent product's own approval settings rather than behind this diary. Read [PRIVACY.md](PRIVACY.md).
+
+**Is "self-learning" model training?**
+No. Nothing changes inside any model. A weekly prompt asks an agent to look for patterns in your feedback and propose candidate learnings in a file. You say yes or no, and agents read the confirmed ones next time.
+
+**What does it cost?**
+Baton itself is free and has no server. Your agent subscriptions, any scheduled-task features and GitHub Actions minutes on private repositories are separate and may have limits or costs. Delete `.github/workflows/check.yml` if you do not want Actions to run.
 
 **Can I use it for a team?**
 It is designed for one person. A team version would need per-person privacy boundaries, which this does not have. Ideas welcome in the issues.

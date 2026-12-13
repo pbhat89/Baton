@@ -1,7 +1,8 @@
 # Handover
 
-**Last consolidated:** 2026-11-20 22:06 Europe/London
-**Consolidated by:** claude
+**Last verified refresh:** 2026-11-20 22:06 Europe/London
+**Refreshed by:** claude
+**Newest commit read:** 8b71d04
 **Owner time zone:** Europe/London
 
 ## Who I work for

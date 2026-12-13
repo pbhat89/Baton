@@ -11,4 +11,4 @@ Follow `AGENTS.md`. Pull the diary.
 3. For every app you are connected to, note in `memory/connectors/CONNECTORS.md` what the next agent will need to reconnect. No credentials.
 4. Write "Notes to my successor" in your ledger: what went wrong before, what the owner corrected you on most, what you were in the middle of.
 5. Set your status in `baton.json` and your ledger to `leaving`. Append a `handover.started` event. Commit and push.
-6. Do not switch off your own jobs. The owner does that once the replacement has shadowed them successfully.
+6. Do not switch off your own jobs. The owner does that at cutover, once the replacement's drafts have matched yours (see `docs/HANDOVER.md`).
