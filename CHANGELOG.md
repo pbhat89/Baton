@@ -12,3 +12,4 @@ First public version.
 - Adapter notes for Claude, ChatGPT, Gemini (untested) and paste mode.
 - `scripts/baton.py`: check, status, new-day, lease. GitHub Action running `check`.
 - Fictional example diary for "Alex".
+- The article behind the design, with a setup walkthrough, in `docs/article/`.

@@ -2,6 +2,8 @@
 
 **A portable memory for personal AI agents that remembers you and learns with you.** Fork it, point any agent at it, and everything that agent learns about you (your preferences, your feedback, the lessons it took from its mistakes, the jobs it runs for you) stays yours, in plain files you can read, carry to the next agent, or share between several agents working at once.
 
+The story behind it, with a step-by-step walkthrough of setting it up for yourself, is in the [article](docs/article/baton-article.md) ([PDF](docs/article/Baton-article-Prateek-Bhatnagar.pdf)).
+
 ![Baton architecture: capture, journal, nightly consolidation, long-term memory and a one-page handover that any agent can read](docs/images/architecture.png)
 
 ## Why this exists
@@ -75,7 +77,7 @@ baton.json                manifest: owner alias, timezone, registered agents, sc
 memory/                   the diary itself (templates until you initialise it)
 prompts/                  init, join, morning, evening, nightly, weekly, handover prompts
 adapters/                 provider-specific setup notes
-docs/                     install guide, architecture, loops, multi-agent sync, privacy, FAQ
+docs/                     install guide, architecture, loops, multi-agent sync, privacy, FAQ, the article
 scripts/baton.py          optional checker and helpers (Python 3.9+, no dependencies)
 examples/alex/            a fictional, filled-in diary to show what "good" looks like
 ```
