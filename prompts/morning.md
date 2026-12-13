@@ -1,0 +1,14 @@
+# Morning capture (scheduled)
+
+Schedule this daily at the owner's chosen time. It runs without the owner present, so it reads, plans and writes only to this repository. It sends the owner a message only if something needs them today.
+
+---
+
+Follow `AGENTS.md`. Pull the diary. Read `memory/HANDOVER.md`, `memory/world/open-loops.md`, `memory/jobs/JOBS.md`, and yesterday's journals from every agent.
+
+Then:
+
+1. Create or open `memory/journal/<today>/<agent-id>.md` and write the `## Morning` section: what is due today, what is blocked and on whom, which of your jobs run today.
+2. If your connected calendar or mail is available, note today's commitments that touch an open loop. Record facts, not the content of private messages.
+3. If something needs the owner today (a deadline, a decision, a job that failed overnight), send one short message. Otherwise send nothing.
+4. Commit and push following the sync protocol.

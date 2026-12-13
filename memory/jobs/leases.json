@@ -1,0 +1,4 @@
+{
+  "_comment": "Short-lived claims so two agents never run the same shared job at once. Claim before running, release after. Expired leases (past 'until') can be taken.",
+  "leases": []
+}

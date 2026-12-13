@@ -1,0 +1,11 @@
+{
+  "schema_version": "0.1",
+  "initialised": true,
+  "owner": {"alias": "Alex", "timezone": "Europe/London", "visibility_confirmed_private": true},
+  "agents": [
+    {"id": "claude", "status": "active", "joined": "2026-10-28"},
+    {"id": "chatgpt", "status": "shadowing", "joined": "2026-11-14"}
+  ],
+  "consolidation": {"cadence": "daily", "local_time": "22:00", "owner_agent": "claude"},
+  "privacy": {"store_sensitive_categories": false, "notes": ""}
+}

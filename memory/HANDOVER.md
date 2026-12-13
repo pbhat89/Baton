@@ -1,0 +1,34 @@
+# Handover
+
+> The one page a new agent reads first. Rewritten by the nightly consolidation, kept under about 600 words. Anything longer belongs in the files it links to.
+
+**Last consolidated:** not yet (run `prompts/init.md`)
+**Consolidated by:**
+**Owner time zone:**
+
+## Who I work for
+
+<!-- Two or three sentences: role, what they are working toward, how they like to work. Link to profile/. -->
+
+## Rules that always apply
+
+<!-- The five or six rules from profile/rules.md that matter most day to day, verbatim. -->
+
+## What is running
+
+<!-- One line per active job: name, owner agent, cadence, status word, next run. Full detail in jobs/JOBS.md. -->
+
+| Job | Owner | Cadence | Status | Next run |
+| --- | --- | --- | --- | --- |
+
+## What is open
+
+<!-- Open loops and in-flight work, most urgent first. Each with a date and what it waits on. -->
+
+## Recently settled
+
+<!-- Things finished or dropped in the last 7 days, so nobody brings them back as news. -->
+
+## Watch out for
+
+<!-- Known failure modes, flaky connectors, things the owner corrected more than once. -->

@@ -1,0 +1,8 @@
+# local scratch, never commit
+.env
+*.key
+*.pem
+secrets/
+__pycache__/
+.DS_Store
+exports/

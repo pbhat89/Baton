@@ -1,0 +1,19 @@
+{
+  "schema_version": "0.1",
+  "initialised": false,
+  "owner": {
+    "alias": "",
+    "timezone": "",
+    "visibility_confirmed_private": false
+  },
+  "agents": [],
+  "consolidation": {
+    "cadence": "daily",
+    "local_time": "22:00",
+    "owner_agent": ""
+  },
+  "privacy": {
+    "store_sensitive_categories": false,
+    "notes": "Set to true only if the owner explicitly asks agents to keep health, money or similar details."
+  }
+}
