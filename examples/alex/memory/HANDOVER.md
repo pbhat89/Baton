@@ -45,4 +45,5 @@ Alex teaches maths at a secondary school and is renovating a kitchen with a cont
 
 ## Watch out for
 
+- 19 Nov: claude's morning plan failed (calendar timed out); chatgpt covered it at 07:22 without the calendar.
 - chatgpt's first shadow meal plan included mushrooms; Alex dislikes them. Corrected in feedback on 16 Nov.

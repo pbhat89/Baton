@@ -13,13 +13,14 @@ Follow `AGENTS.md`. Pull the diary.
    - `feedback/feedback.md`: copy in each `## Feedback` line from the journals, with date and agent.
    - `profile/`: add stated preferences and rules, exactly as quoted. Never promote an inferred line.
    - `world/`: update projects and open loops; close finished loops.
-   - `jobs/JOBS.md`: update each job's status word and last verified run. Do not create or delete scheduler jobs here.
+   - `jobs/JOBS.md`: update each job's status word and last verified run, from the `run.*` lines in the activity log. Do not create or delete scheduler jobs here.
    - `connectors/CONNECTORS.md`: reflect connections added or removed.
    - `learnings/LEARNINGS.md`: add each new `review` line from the journals as a `candidate`, with the review as its source and the reviewing agent as proposer.
    - Remove anything the owner asked to forget, everywhere it appears.
 5. **Merge duplicates** between agents' journals. Where two agents disagree on a fact, keep both with their sources and add the question to "Watch out for" in `HANDOVER.md`.
-6. **Rewrite `memory/HANDOVER.md`** so it is true tonight, under about 600 words. List open asks under "Asks between agents" (who asked whom, what, since when) and drop the ones closed by a `done:` line. Set "Last verified refresh" to now, your agent-id and the newest commit you read. If any agent's journal is missing for a day it was expected to write, say so under "Watch out for".
+6. **Rewrite `memory/HANDOVER.md`** so it is true tonight, under about 600 words. List open asks under "Asks between agents" (who asked whom, what, since when) and drop the ones closed by a `done:` line. Set "Last verified refresh" to now, your agent-id and the newest commit you read. If any agent's journal is missing for a day it was expected to write, say so under "Watch out for". List the last seven days' `run.failed` and `run.covered` lines under "Watch out for" too, one line each.
 7. **Check.** Run `python scripts/baton.py check` if you can, and fix anything it flags.
-8. **Close.** Append a `job.run` event to your own event file, record the new cursor in your ledger, release the lease, commit and push. Only now count the backlog as cleared.
-9. **If you run long:** renew the lease (claim again and push) before it expires.
-10. Message the owner only if a job failed, a rule changed, or something needs a decision.
+8. **Roll up a finished month.** On the first night of a month, write last month's `memory/events/YYYY-MM/SUMMARY.md` with `python scripts/baton.py rollup --month YYYY-MM`, or by hand in the same shape: runs per job and outcome, then each failure and cover in one line.
+9. **Close.** Append a `run.succeeded` line for `nightly-consolidation@<date>` to your own event file, record the new cursor in your ledger, release the lease, commit and push. Only now count the backlog as cleared.
+10. **If you run long:** renew the lease (claim again and push) before it expires.
+11. Message the owner only if a job failed, a rule changed, or something needs a decision.

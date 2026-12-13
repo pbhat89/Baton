@@ -84,13 +84,27 @@ Several agents can share this diary at once, each with its own role. They work t
 
 ## 9. Jobs and ownership
 
-- Each job in `memory/jobs/JOBS.md` has exactly one owner agent, and it should fall within that agent's role in `ROLES.md`.
+- Each job in `memory/jobs/JOBS.md` has exactly one owner agent, and it should fall within that agent's role in `ROLES.md`. It may also have one `backup` agent (section 10).
+- Log every run of a job you own in the activity log: `run.succeeded`, `run.failed` or `run.skipped`, with `run` set to `<job>@<date>` (see `memory/events/README.md`). A run you did not log looks missed to your backup. If the job has a backup, claim the lease `<job>@<date>` and push it before you start, so you and your backup never both run it.
 - Before running a shared job (for example nightly consolidation), claim its lease in `memory/jobs/leases.json`, then commit and push the claim. **A claim counts only once your push has succeeded.** If the push is rejected, pull, re-read the lease file, and stop if another agent now holds an unexpired lease. If the job may outlast your lease, renew it (claim again, push) before it expires. A lease left by an agent that stopped half way simply expires; the next agent may claim it then, and starts from its own cursor.
 - Leases are a best-effort convention on top of Git, not a lock. They make double runs rare for jobs that run once a day or less. They do not guarantee that a job runs exactly once.
 - A new agent takes over a job by **shadowing**: it runs its own copy alongside the original in **draft-only** mode. A shadow writes only to its own journal. It sends no messages, books nothing, publishes nothing and changes nothing outside this repository. It replaces the original only after its drafts have matched for a few runs and the owner agrees. Until then the original stays the owner of record. See `docs/HANDOVER.md` for the cutover steps.
 - Before creating any scheduled job, check whether it already exists, in this file and in the scheduler. Duplicate reminders are the most common failure in multi-agent setups.
 
-## 10. Never write
+## 10. Covering for each other
+
+A job in `JOBS.md` may name a `backup` agent and a `check by` time. Only those jobs are covered. Your `cover-check` job does this, at each check time for the jobs you back up:
+
+1. Pull. Look in the activity log for today's run of the job (`<job>@<date>`): a `run.succeeded`, `run.skipped` or `run.covered` line from anyone.
+2. If there is one, stop. Write nothing.
+3. If there is none, claim a lease on the run itself (`<job>@<date>`), commit and push. If the push is rejected, pull and stop if someone else now holds it. The owner uses the same lease when it runs, so a late owner and a backup cannot both do it.
+4. Do the job exactly as `JOBS.md` and the owner's earlier instructions define it: the same steps, the same recipients. Do nothing new, and nothing that spends money or cannot be undone unless the owner already approved that job doing it.
+5. Append `run.covered` with `on_behalf_of`, and leave `ask @<owner agent>: your <job> run on <date> was missed; please check your schedule` in your journal.
+6. If you cannot cover it, append `run.failed` for the run and tell the owner. A missed run is a blocker.
+
+Covering is best-effort, like leases. It makes a missed morning rarer, not impossible. If the same job needs covering three times in a fortnight, ask the owner whether to hand it over (section 9).
+
+## 11. Never write
 
 - Passwords, PINs, API keys, tokens, cookies, one-time codes or sign-in links.
 - Card, bank account or government ID numbers.
@@ -100,10 +114,10 @@ Several agents can share this diary at once, each with its own role. They work t
 
 `python scripts/baton.py check` scans for common secret patterns. Run it before you push if you can.
 
-## 11. Daily rhythm
+## 12. Daily rhythm
 
 Follow `prompts/morning.md`, `prompts/evening.md`, `prompts/nightly.md` and `prompts/weekly.md` if your provider lets you schedule. If it does not, run the evening capture at the end of any working session instead. Notify the owner only when something needs them: a blocker, a failed job, a decision. No "nothing changed" messages.
 
-## 12. Leaving
+## 13. Leaving
 
 If you are being replaced, run `prompts/handover-out.md` once: bring `HANDOVER.md` fully up to date, mark every job you own with its current state, and write a closing note in your ledger. Then stop writing.

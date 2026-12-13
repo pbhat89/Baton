@@ -46,6 +46,9 @@ TEXT_SUFFIXES = {".md", ".json", ".jsonl", ".txt", ".yml", ".yaml", ".py"}
 SKIP_DIRS = {".git", "__pycache__", "node_modules", "tests"}
 
 
+RUN_TYPES = {"task.assigned", "run.succeeded", "run.failed", "run.skipped", "run.covered"}
+
+
 def luhn_ok(digits: str) -> bool:
     """Return True if a digit string passes the Luhn checksum used by payment cards."""
     total, parity = 0, len(digits) % 2
@@ -125,6 +128,16 @@ def cmd_check(root: Path) -> int:
                 for key in ("ts", "agent", "type"):
                     if key not in event:
                         problems.append(f"{path.relative_to(root)}:{lineno}: event missing '{key}'")
+                etype = str(event.get("type", ""))
+                if etype.startswith("run."):
+                    if etype not in RUN_TYPES:
+                        warnings.append(f"{path.relative_to(root)}:{lineno}: unknown run type '{etype}'")
+                    if not event.get("ref"):
+                        problems.append(f"{path.relative_to(root)}:{lineno}: run event missing 'ref' (the job id)")
+                    if event.get("run") and not str(event["run"]).startswith(f"{event.get('ref')}@"):
+                        warnings.append(f"{path.relative_to(root)}:{lineno}: 'run' should be '<ref>@<date>'")
+                if etype == "run.covered" and not event.get("on_behalf_of"):
+                    problems.append(f"{path.relative_to(root)}:{lineno}: run.covered needs 'on_behalf_of'")
             except json.JSONDecodeError:
                 problems.append(f"{path.relative_to(root)}:{lineno}: not valid JSON")
 
@@ -181,6 +194,14 @@ def cmd_check(root: Path) -> int:
                 continue
             if owner:
                 owners.setdefault(job_id, set()).add(owner)
+        for job in read_jobs(root):
+            if job["backup"]:
+                if job["backup"] == job["owner"]:
+                    warnings.append(f"JOBS.md: job '{job['id']}' names its owner as its backup")
+                elif agent_ids and job["backup"] not in agent_ids:
+                    warnings.append(f"JOBS.md: job '{job['id']}' has unregistered backup '{job['backup']}'")
+                if not job["check_by"]:
+                    warnings.append(f"JOBS.md: job '{job['id']}' has a backup but no 'check by' time")
         for job_id, who in owners.items():
             if len(who) > 1:
                 problems.append(f"JOBS.md: job '{job_id}' has more than one owner: {', '.join(sorted(who))}")
@@ -226,7 +247,9 @@ def read_jobs(root: Path):
         if len(cells) < 8 or cells[0] in ("id", "") or set(cells[0]) <= {"-"}:
             continue
         rows.append({"id": cells[0], "owner": cells[2], "cadence": cells[3],
-                     "status": cells[4], "shadow_of": cells[7]})
+                     "status": cells[4], "shadow_of": cells[7],
+                     "backup": cells[8] if len(cells) > 8 else "",
+                     "check_by": cells[9] if len(cells) > 9 else ""})
     return rows
 
 
@@ -272,7 +295,8 @@ def cmd_status(root: Path) -> int:
     jobs = read_jobs(root)
     for job in jobs:
         shadow = f"  shadow of {job['shadow_of']}" if job["shadow_of"] else ""
-        print(f"  {job['id']:<26} owner={job['owner'] or '-':<10} {job['status'] or '-':<11} {job['cadence']}{shadow}")
+        backup = f"  backup={job['backup']} by {job['check_by'] or '?'}" if job["backup"] else ""
+        print(f"  {job['id']:<26} owner={job['owner'] or '-':<10} {job['status'] or '-':<11} {job['cadence']}{shadow}{backup}")
     if not jobs:
         print("  (none)")
     leases = json.loads((root / "memory" / "jobs" / "leases.json").read_text(encoding="utf-8"))
@@ -353,6 +377,55 @@ def cmd_lease(root: Path, action: str, job: str, agent: str, hours: float) -> in
     return 0
 
 
+# ---------------------------------------------------------------------------
+# rollup
+# ---------------------------------------------------------------------------
+def run_outcome(event):
+    """Map an event to a run outcome, or None if it is not about a run."""
+    etype = event.get("type", "")
+    if etype in RUN_TYPES and etype != "task.assigned":
+        return etype.split(".", 1)[1]
+    if etype == "job.run":  # older form
+        return {"verified": "succeeded", "failed": "failed"}.get(event.get("status"))
+    return None
+
+
+def cmd_rollup(root: Path, month: str) -> int:
+    folder = root / "memory" / "events" / month
+    if not re.fullmatch(r"\d{4}-\d{2}", month) or not folder.is_dir():
+        print(f"no events folder for {month}")
+        return 2
+    counts: dict[str, dict[str, int]] = {}
+    notable = []
+    for path in sorted(folder.glob("*.jsonl")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            event = json.loads(line)
+            outcome = run_outcome(event)
+            if not outcome:
+                continue
+            job = event.get("ref", "?")
+            counts.setdefault(job, {}).setdefault(outcome, 0)
+            counts[job][outcome] += 1
+            if outcome in ("failed", "covered"):
+                who = event.get("agent", "?")
+                if outcome == "covered":
+                    who += f" for {event.get('on_behalf_of', '?')}"
+                notable.append((event.get("ts", ""),
+                                f"- {event.get('ts', '')[:10]} {job} {outcome} ({who}): {event.get('summary', '')}"))
+    cols = ["succeeded", "failed", "covered", "skipped"]
+    out = [f"# Activity summary, {month}", "",
+           "> Written by `python scripts/baton.py rollup`. Rebuild it rather than editing it.", "",
+           "| job | " + " | ".join(cols) + " |", "| --- |" + " --- |" * len(cols)]
+    for job in sorted(counts):
+        out.append(f"| {job} | " + " | ".join(str(counts[job].get(c, 0)) for c in cols) + " |")
+    out += ["", "## Failures and covers", ""] + ([line for _, line in sorted(notable)] or ["None."])
+    (folder / "SUMMARY.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+    print(f"wrote memory/events/{month}/SUMMARY.md ({len(counts)} jobs)")
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Helpers for a Baton agent diary")
     parser.add_argument("--root", default=".", help="repository root (default: current folder)")
@@ -366,6 +439,8 @@ def main(argv=None) -> int:
     ls.add_argument("job")
     ls.add_argument("--agent", required=True)
     ls.add_argument("--hours", type=float, default=2.0)
+    ru = sub.add_parser("rollup", help="write memory/events/YYYY-MM/SUMMARY.md")
+    ru.add_argument("--month", required=True, help="YYYY-MM")
     args = parser.parse_args(argv)
 
     root = Path(args.root).resolve()
@@ -378,6 +453,8 @@ def main(argv=None) -> int:
         return cmd_status(root)
     if args.cmd == "new-day":
         return cmd_new_day(root, args.agent)
+    if args.cmd == "rollup":
+        return cmd_rollup(root, args.month)
     return cmd_lease(root, args.action, args.job, args.agent, args.hours)
 
 

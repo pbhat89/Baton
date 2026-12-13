@@ -84,11 +84,46 @@ class BatonTests(unittest.TestCase):
         (self.tmp / "baton.json").write_text(json.dumps(manifest))
         (self.tmp / "memory" / "agents" / "claude.md").write_text("# Agent ledger: claude\n")
         roles = self.tmp / "memory" / "agents" / "ROLES.md"
-        roles.write_text(roles.read_text().replace("| | | | |", "| claude | coding tasks | | 2026-12-13 |\n| dots | travel | | 2026-12-13 |"))
+        roles.write_text(roles.read_text().replace("| | | | | |", "| claude | coding tasks | | | 2026-12-13 |\n| dots | travel | | | 2026-12-13 |"))
         result = run(self.tmp, "check")
         self.assertIn("unregistered agent 'dots'", result.stdout)
         self.assertNotIn("unregistered agent 'claude'", result.stdout)
         self.assertIn("coding tasks", run(self.tmp, "status").stdout)
+
+    def test_covered_run_needs_on_behalf_of(self):
+        month = self.tmp / "memory" / "events" / "2026-12"
+        month.mkdir(parents=True, exist_ok=True)
+        line = {"ts": "2026-12-14T07:24:00+08:00", "agent": "claude", "type": "run.covered",
+                "ref": "morning-brief", "run": "morning-brief@2026-12-14", "status": "verified"}
+        (month / "claude.jsonl").write_text(json.dumps(line) + "\n")
+        result = run(self.tmp, "check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("on_behalf_of", result.stdout)
+        line["on_behalf_of"] = "dots"
+        (month / "claude.jsonl").write_text(json.dumps(line) + "\n")
+        self.assertEqual(run(self.tmp, "check").returncode, 0)
+
+    def test_backup_without_check_time_warns(self):
+        jobs = self.tmp / "memory" / "jobs" / "JOBS.md"
+        jobs.write_text(jobs.read_text() + "| morning-brief | Brief | dots | daily 07:00 | verified | never | | | claude | |\n")
+        self.assertIn("no 'check by' time", run(self.tmp, "check").stdout)
+
+    def test_rollup_counts_runs(self):
+        month = self.tmp / "memory" / "events" / "2026-12"
+        month.mkdir(parents=True, exist_ok=True)
+        lines = [
+            {"ts": "2026-12-13T07:01:00+08:00", "agent": "dots", "type": "run.succeeded", "ref": "morning-brief"},
+            {"ts": "2026-12-14T07:02:00+08:00", "agent": "dots", "type": "run.failed", "ref": "morning-brief", "summary": "timed out"},
+            {"ts": "2026-12-14T07:24:00+08:00", "agent": "claude", "type": "run.covered", "ref": "morning-brief",
+             "on_behalf_of": "dots", "summary": "sent written brief"},
+            {"ts": "2026-12-14T22:05:00+08:00", "agent": "claude", "type": "job.run", "ref": "nightly-consolidation", "status": "verified"},
+        ]
+        (month / "mixed.jsonl").write_text("".join(json.dumps(l) + "\n" for l in lines))
+        self.assertEqual(run(self.tmp, "rollup", "--month", "2026-12").returncode, 0)
+        summary = (month / "SUMMARY.md").read_text()
+        self.assertIn("| morning-brief | 1 | 1 | 1 | 0 |", summary)
+        self.assertIn("| nightly-consolidation | 1 | 0 | 0 | 0 |", summary)
+        self.assertIn("covered (claude for dots)", summary)
 
     def test_new_day_creates_lane(self):
         run(self.tmp, "new-day", "--agent", "claude")

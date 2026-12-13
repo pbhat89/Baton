@@ -1,2 +1,3 @@
 {"ts": "2026-11-14T19:02:00+00:00", "agent": "chatgpt", "type": "agent.joined", "ref": "chatgpt", "status": "verified", "summary": "Joined as shadow for weekly-meal-plan"}
-{"ts": "2026-11-16T17:04:00+00:00", "agent": "chatgpt", "type": "job.run", "ref": "weekly-meal-plan-shadow", "status": "attempted", "summary": "First shadow run; plan differed from claude's on two meals"}
+{"ts": "2026-11-16T17:04:00+00:00", "agent": "chatgpt", "type": "run.succeeded", "ref": "weekly-meal-plan-shadow", "run": "weekly-meal-plan-shadow@2026-11-16", "status": "attempted", "summary": "First shadow run; plan differed from claude's on two meals"}
+{"ts": "2026-11-19T07:22:00+00:00", "agent": "chatgpt", "type": "run.covered", "ref": "morning-capture", "run": "morning-capture@2026-11-19", "on_behalf_of": "claude", "status": "verified", "summary": "Wrote the day plan from the diary; calendar not checked"}

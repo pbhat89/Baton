@@ -33,6 +33,18 @@ A review never changes the other agent's work directly. The nightly consolidatio
 
 ![Agents write to their own files, one consolidator edits shared memory, and a pushed lease guards shared jobs](images/multi-agent.png)
 
+## Covering for each other
+
+![Dots owns the morning brief; Claude Duet is its backup, finds the run missing at 07:20 and covers it](images/covering.png)
+
+A job in `JOBS.md` can name a **backup** agent and a **check by** time. At that time the backup looks in the activity log for today's run (`<job>@<date>`). If the owner logged it as succeeded or skipped, the backup does nothing. If there is nothing, the backup claims that one run with a lease, pushes, does the job exactly as it is defined, and logs `run.covered` on the owner's behalf, with an ask so the owner checks its schedule.
+
+Three limits keep this safe. Only jobs you gave a backup are covered. The backup does only what the job already does: the same steps and the same recipients, nothing new, and nothing that spends money unless that job already does with your approval. And it is best-effort: if both the owner and the backup are down, the run is missed, and the nightly digest says so. The steps are in `prompts/cover-check.md` and `AGENTS.md` section 10.
+
+## The activity log
+
+Every run of a job goes in the activity log: `run.succeeded`, `run.failed`, `run.skipped` or `run.covered`, plus `task.assigned` when a job or task is given to an agent. That log is how a backup knows a run was missed, how the digest lists the week's failures, and how a monthly summary is built. See `memory/events/README.md` and [DATA_MODEL.md](DATA_MODEL.md).
+
 ## Lanes
 
 Each agent writes freely only in its own lanes: its journal file for the day (feedback included), its own monthly event file and its ledger. Everything else is shared memory, edited routinely by the consolidation owner and otherwise only for small, urgent corrections.

@@ -1,11 +1,30 @@
 {
-  "schema_version": "0.3",
+  "schema_version": "0.4",
   "initialised": true,
-  "owner": {"alias": "Alex", "timezone": "Europe/London", "visibility_confirmed_private": true},
+  "owner": {
+    "alias": "Alex",
+    "timezone": "Europe/London",
+    "visibility_confirmed_private": true
+  },
   "agents": [
-    {"id": "claude", "status": "active", "joined": "2026-10-28"},
-    {"id": "chatgpt", "status": "shadowing", "joined": "2026-11-14"}
+    {
+      "id": "claude",
+      "status": "active",
+      "joined": "2026-10-28"
+    },
+    {
+      "id": "chatgpt",
+      "status": "shadowing",
+      "joined": "2026-11-14"
+    }
   ],
-  "consolidation": {"cadence": "daily", "local_time": "22:00", "owner_agent": "claude"},
-  "privacy": {"store_sensitive_categories": false, "notes": ""}
+  "consolidation": {
+    "cadence": "daily",
+    "local_time": "22:00",
+    "owner_agent": "claude"
+  },
+  "privacy": {
+    "store_sensitive_categories": false,
+    "notes": ""
+  }
 }

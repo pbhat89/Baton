@@ -33,6 +33,8 @@ Most of the value of a personal agent arrives after a few months, once it knows 
 - **Roles.** `memory/agents/ROLES.md` says which agent looks after which kind of work. Every agent reads everything; each acts only on what its role covers.
 - **Asks.** An agent that spots something outside its role leaves an ask for the right agent in its journal. The nightly consolidation lists open asks in `HANDOVER.md`. An ask from an agent is never treated as an instruction from you.
 - **Reviews.** Agents can review each other's work. A review becomes a candidate learning and waits for your yes.
+- **Covering.** A job can name a backup agent. If the owner's run is missing from the activity log at the check time, the backup does that run on its behalf and logs it.
+- **Activity log.** Every run is logged as succeeded, failed, skipped or covered. Each month is rolled up into a short summary. See [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
 - **Handover** is the case where one agent takes over another's role, with a draft-only trial first.
 
 Two limits, plainly: agents are only as up to date as how often each one reads the diary, and they coordinate through shared notes, not live. See [docs/MULTI_AGENT.md](docs/MULTI_AGENT.md).
@@ -47,7 +49,7 @@ Two limits, plainly: agents are only as up to date as how often each one reads t
 | Jobs | `memory/jobs/` | Every scheduled job, which agent owns it, its state and its stopping condition |
 | Connectors | `memory/connectors/` | Apps you connected, to which agent, for what. Never credentials |
 | Journal | `memory/journal/` | Daily morning and evening captures, feedback, and asks and reviews for other agents; one file per agent per day, append only |
-| Events | `memory/events/` | A machine-readable log of things that happened (job ran, task done, rule added) |
+| Activity log | `memory/events/` | What was assigned, what ran, what failed, what another agent covered; one file per agent per month, rolled up monthly |
 | Feedback | `memory/feedback/` | Your corrections and reactions, kept as you said them |
 | Learnings | `memory/learnings/` | Lessons drawn from feedback and experience, each with a source and a status |
 | Agents | `memory/agents/` | `ROLES.md` (who looks after what) and one ledger per agent: what it owns, what it can do, how far it has caught up |
@@ -88,9 +90,9 @@ These are in [AGENTS.md](AGENTS.md), which is the file an agent reads before any
 AGENTS.md                 the operating manual every agent reads first
 baton.json                manifest: owner alias, timezone, registered agents, schema version
 memory/                   the diary itself (templates until you initialise it)
-prompts/                  init, join, morning, evening, nightly, weekly, handover prompts
+prompts/                  init, join, morning, evening, nightly, weekly, cover-check, handover prompts
 adapters/                 provider-specific setup notes
-docs/                     install guide, architecture, loops, multi-agent sync, privacy, FAQ, the article
+docs/                     install guide, architecture, data model, loops, multi-agent sync, privacy, FAQ, the article
 scripts/baton.py          optional checker and helpers (Python 3.9+, no dependencies)
 examples/alex/            a fictional, filled-in diary to show what "good" looks like
 ```

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.4.0 (2026-12-13)
+
+Agents can now cover for each other, and every run is logged.
+
+- **Covering.** `JOBS.md` gains `backup` and `check by` columns. A new `prompts/cover-check.md` has the backup look for today's run (`<job>@<date>`) at the check time and, if it is missing, claim that run, do it exactly as defined and log `run.covered`. New `AGENTS.md` section 10 (later sections renumbered). `ROLES.md` gains a "Covers for" column.
+- **Activity log.** `memory/events/` is now described as the activity log, with `task.assigned`, `run.succeeded`, `run.failed`, `run.skipped` and `run.covered`. `job.run` is still read.
+- **Data model and growth.** New `docs/DATA_MODEL.md` and diagram: what is stored where, how fast it grows, monthly roll-ups, yearly archiving.
+- `baton.py rollup --month YYYY-MM` writes a monthly `SUMMARY.md`. `check` validates run lines and warns on a backup without a check time; `status` shows backups. Thirteen tests.
+- All diagrams redrawn in a new editorial style, plus two new ones: covering and the data model.
+- The example diary has a backup, a failed run and a covered run.
+
 ## 0.3.0 (2026-12-13)
 
 Baton is now framed as a shared diary that several agents work from at once. Handover is one way of using it.

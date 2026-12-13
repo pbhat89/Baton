@@ -18,7 +18,7 @@ Four sources feed the diary:
 Raw capture goes into files that belong to one agent each:
 
 - `memory/journal/YYYY-MM-DD/<agent-id>.md`: one file per agent per day, written only by that agent, with a `## Feedback` section for the owner's corrections.
-- `memory/events/YYYY-MM/<agent-id>.jsonl`: one JSON line per event, one file per agent per month.
+- `memory/events/YYYY-MM/<agent-id>.jsonl`: the activity log. One JSON line per event, one file per agent per month: what was assigned, what ran, what failed, what another agent covered. See [DATA_MODEL.md](DATA_MODEL.md) for how it grows and how to keep it small.
 
 Because each agent appends only to its own files, two agents working at the same time rarely touch the same file. Rarely is not never: two sessions of one agent, or urgent edits to a shared file, can still collide, and the sync protocol's re-read and retry handles that.
 

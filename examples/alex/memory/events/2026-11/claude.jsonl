@@ -1,2 +1,3 @@
 {"ts": "2026-11-17T20:11:00+00:00", "agent": "claude", "type": "learning.confirmed", "ref": "L1", "status": "verified", "summary": "Alex confirmed no mushrooms"}
-{"ts": "2026-11-20T22:06:00+00:00", "agent": "claude", "type": "job.run", "ref": "nightly-consolidation", "status": "verified", "summary": "Read 2 journals, 3 events; HANDOVER rewritten"}
+{"ts": "2026-11-20T22:06:00+00:00", "agent": "claude", "type": "run.succeeded", "ref": "nightly-consolidation", "run": "nightly-consolidation@2026-11-20", "status": "verified", "summary": "Read 2 journals, 3 events; HANDOVER rewritten"}
+{"ts": "2026-11-19T07:03:00+00:00", "agent": "claude", "type": "run.failed", "ref": "morning-capture", "run": "morning-capture@2026-11-19", "status": "attempted", "summary": "Calendar connection timed out; no plan written"}
