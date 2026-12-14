@@ -1,6 +1,6 @@
 <!--
 Title: Baton: A Shared Diary for My Personal AI Agents
-Subtitle: How several AI agents from different providers can work from one private GitHub repository, learn from my feedback, and cover for each other
+Subtitle: How several AI agents from different providers can work from one private GitHub repository, learn from feedback, and cover for each other
 Tags: AI Agents, Personal AI, Agent Memory, Open Source, GitHub, Agentic AI
 Images (all Image by Author, generated with matplotlib; source in the repo at docs/images/src/make_diagrams.py):
   - assets/cover.png, hero
@@ -21,7 +21,7 @@ Repo link: https://github.com/pbhat89/baton (release v0.4.0)
 ![Baton cover: three agents around one notebook](../images/cover.png)
 *Image by Author*
 
-For the last couple of months I have been running a personal agent. It prepares my morning briefing, keeps an eye on things I asked it to watch, and reminds me of what I would otherwise forget. Early on I lost the full history of an earlier assistant after an account change. The preferences and corrections I had given it over weeks were simply gone, and I had to explain myself again to the next one. That was the itch. It does not take a switch of provider either: an outage, a technical issue or a change of account, even with the same provider, can leave you starting from scratch. And moving memory from one assistant to another is still limited. There is no common format, what comes out is a flat list of facts, and the why behind them, the work in progress and the history of the jobs it ran stay behind. From then on I asked my agent to keep a private GitHub repository as its handover file: what it knows about me, what it runs, what is still open, updated every night.
+For the last couple of months I have been running a personal cloud agent from one of the popular hyperscalers. It prepares my morning briefing, builds apps and code, keeps an eye on things I asked it to watch, and manages my calendar and mails. After bringing it up to be useful, productive and personalized, I lost the full history, context and utility of the assistant to an account change and a technical hiccup. Every big and small thing, from preferences to corrections, that I had given it over weeks was simply gone, and I had to start all over with the next one. That was the itch. The same thing happens if you simply switch between the hyperscalers. And moving memory from one assistant to another is still limited. There is no common format, what comes out is a flat list of facts, and the why behind them, the work in progress and the history of the jobs it ran stay behind. From then on I asked my agent to keep a private GitHub repository as its handover file: what it knows about me, what it runs, what is still open, updated every night.
 
 A few weeks later I added a second agent from a different provider, and both now read and write that repository. Two things became clear. The repository was the part I valued most, more than either agent. And it was no longer a handover file: it was a shared diary that every agent works from, each with its own job. So I removed everything personal, fixed the parts that had caused me trouble, and published it as an open template called **Baton**.
 
@@ -70,7 +70,7 @@ One honest caveat on the learning gate. Agents read email and web pages, and any
 ![Four agents, Claude Duet, Dots, Grokbot and Muse, each with its own role, sharing one diary, with a review lane that waits for my yes](../images/team.png)
 *Image by Author*
 
-Once the memory lives outside any one agent, there is no reason to have only one. The setup I am working towards has four, each from a different provider: Claude Duet for coding tasks, Dots as my travel and reminder buddy, Grokbot for shopping and admin, and Muse, which joins on trial and shadows one job in draft-only mode before it gets any of its own. All four read the same diary, so all four know my rules and what is open. Each acts only on its own kind of work, as set out in a short roles file.
+Once the memory lives outside any one agent, there is no reason to have only one. The setup I am working towards has four, each from a different provider, for example Claude Duet for coding tasks, Dots as my travel and reminder buddy, Grokbot for shopping and admin, and Muse, which joins on trial and shadows one job in draft-only mode before it gets any of its own. All four read the same diary, so all four know my rules and what is open. Each acts only on its own kind of work, as set out in a short roles file.
 
 They help each other through notes in the diary. One leaves an **ask** for another: `ask @dots: before Friday's fare check, remind Alex to check the loyalty points have credited`. One can **review** another's work, and that review reaches me as a candidate learning I say yes or no to. An ask from an agent is never treated as an instruction from me.
 
@@ -83,6 +83,10 @@ A team also covers for each other. Say Dots owns my morning brief and, for whate
 
 Only jobs I gave a backup are covered, and the backup does only what the job already does, to the same people. It is best-effort: if both agents are down, the run is missed, and the next digest says so. And it works only if the backup is set up ahead of time, with the same connections and the ability to run on a schedule. An agent cannot take over a job it was never able to run.
 
+### Handing over to a new agent
+
+Replacing one agent with another works the same way, and it is where the name Baton comes from. The new agent reads the diary, then runs each job it will take over in draft-only mode next to the old agent: it writes what it would have sent, and sends nothing. Once its drafts match for a few runs and I agree, it takes over and the old agent steps back. The steps are in the [handover guide](https://github.com/pbhat89/baton/blob/main/docs/HANDOVER.md).
+
 ### What gets logged, and how it grows
 
 ![The files in the diary, grouped by how fast they grow, with the activity log at the centre](../images/data-model.png)
@@ -90,15 +94,17 @@ Only jobs I gave a backup are covered, and the backup does only what the job alr
 
 There is no database. Most of the diary is small and changes slowly; the activity log and journals grow every day. With three agents that is roughly 5,500 log lines a year, about a megabyte, which Git handles for years. To keep it manageable, agents read only the last 30 days, a short summary rolls up each month's runs and failures, and after a year old files move to an archive folder.
 
-### What went wrong along the way
+### What went wrong, and what it cannot do
 
-The failure that shaped the design most was simple. An agent told me a job was set up. When I checked, the job was written down in a file, but nothing was scheduled. That is why every job in Baton carries one of a few status words, requested, configured, attempted or verified, and why a job only becomes verified once someone has seen it actually run. "I set it up" and "I saw it run" are different claims. The same lesson came back when I moved some jobs to the second agent: its scheduled runs could not open the repository at all, even though the same agent could in a conversation. Those runs now only send a short "catch-up due" signal to a session that can. It works, and I have written it down as the workaround it is.
+Two things broke while I set this up, and both changed the design.
 
-Two more limits, plainly. The agents are only as up to date as how often each one reads the diary, once or twice a day in my case. And they coordinate through shared notes, not live. For a personal setup that has been fine; for agents that must react to each other in seconds, a shared diary is the wrong tool.
+**A job that was set up but never ran.** An agent told me a job was scheduled. When I checked, the job was written in the diary, but nothing was scheduled with the provider. So every job in Baton now carries a status: requested, configured, attempted or verified. It becomes verified only once a run shows up in the activity log. "I set it up" and "I saw it run" are different claims.
 
-Handing over to a new agent is one more use of the same diary: the new agent reads it, drafts alongside the old one without acting, and takes over once I agree. The steps are in the repo.
+**Scheduled runs that could not reach the diary.** When I moved some jobs to my second agent, its scheduled runs could not open the repository, even though the same agent could when I was chatting with it. So those runs now post a short "catch-up due" note, and a chat session picks it up and does the reading and writing. It is a workaround, and the diary records it as one.
 
-## How do I try it?
+**It is not live.** Each agent is only as up to date as its last read of the diary. Mine read it once or twice a day, and you can set your own cadence. That is fine for personal errands; agents that must react to each other within seconds need a different tool.
+
+## Give it a try
 
 Three steps, with the details in the [install guide](https://github.com/pbhat89/baton/blob/main/docs/INSTALL.md):
 
@@ -114,7 +120,7 @@ Three steps, with the details in the [install guide](https://github.com/pbhat89/
 
 **It relies on agents following instructions.** Some drift after a long session. A small checker in the repo catches mechanical mistakes, not judgement ones, so I still skim the digest now and then.
 
-**Cost.** Baton itself is free and has no server. Agent subscriptions and scheduled-task features are separate.
+**Cost.** Baton itself is free and has no server. Agent subscriptions and scheduled-task features will of course cost money. 
 
 ## What I learned
 
