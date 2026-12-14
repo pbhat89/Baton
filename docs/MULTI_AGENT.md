@@ -39,7 +39,7 @@ A review never changes the other agent's work directly. The nightly consolidatio
 
 A job in `JOBS.md` can name a **backup** agent and a **check by** time. At that time the backup looks in the activity log for today's run (`<job>@<date>`). If the owner logged it as succeeded or skipped, the backup does nothing. If there is nothing, the backup claims that one run with a lease, pushes, does the job exactly as it is defined, and logs `run.covered` on the owner's behalf, with an ask so the owner checks its schedule.
 
-Three limits keep this safe. Only jobs you gave a backup are covered. The backup does only what the job already does: the same steps and the same recipients, nothing new, and nothing that spends money unless that job already does with your approval. And it is best-effort: if both the owner and the backup are down, the run is missed, and the nightly digest says so. The steps are in `prompts/cover-check.md` and `AGENTS.md` section 10.
+The backup has to be ready before it is needed: connected to the same apps the job uses and able to run on a schedule. An agent cannot take over a job it was never able to run. Beyond that, three limits keep this safe. Only jobs you gave a backup are covered. The backup does only what the job already does: the same steps and the same recipients, nothing new, and nothing that spends money unless that job already does with your approval. And it is best-effort: if both the owner and the backup are down, the run is missed, and the nightly digest says so. The steps are in `prompts/cover-check.md` and `AGENTS.md` section 10.
 
 ## The activity log
 

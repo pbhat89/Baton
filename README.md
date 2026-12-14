@@ -8,11 +8,11 @@ The story behind it, with a step-by-step walkthrough of setting it up for yourse
 
 ## Why this exists
 
-Personal cloud agents are multiplying. Each one builds up months of context about you: your preferences, the jobs it runs on a schedule, the people and projects that matter, the mistakes you corrected and the lessons it took from them. That context usually lives inside one provider. Switch agents, lose the account, or just want to try a second one, and you start from zero.
+Personal cloud agents are multiplying. Each one builds up months of context about you: your preferences, the jobs it runs on a schedule, the people and projects that matter, the mistakes you corrected and the lessons it took from them. That context usually lives inside one provider. Switch agents, lose the account, hit an outage or a technical problem, or just want to try a second one, and you can start from zero. Exporting it does not help much yet: there is no common format, what comes out is a flat list of facts, and the reasons behind them, the work in progress and the history of the jobs it ran stay behind.
 
-Baton keeps that context in a Git repository you own. Agents read it when they start, write to it as they work, and consolidate it every night. Several agents can work from it side by side, each with its own role: one for coding, one for travel and reminders, one for shopping and admin. They ask each other for help and review each other's work through notes in the diary. And when you replace an agent, the new one picks up where the last one stopped, the same way a new colleague reads a good handover note in their first week.
+Baton keeps that context in a Git repository you own and manage yourself, from learnings to events to logs, readable by you whichever agent is up, down or gone. Agents read it when they start, write to it as they work, and consolidate it every night. Several agents can work from it side by side, each with its own role: one for coding, one for travel and reminders, one for shopping and admin. They ask each other for help and review each other's work through notes in the diary. And when you replace an agent, the new one picks up where the last one stopped, the same way a new colleague reads a good handover note in their first week.
 
-It started as the private handover repo behind one person's assistant and was generalised for anyone to copy and adapt. There is no server, no database and no SDK. It is Markdown, a little JSON, one optional Python script with no dependencies, and a set of prompts.
+It started as the private handover repo behind one person's assistant and was generalised for anyone to copy and adapt. It is a pattern and a blueprint, not a product. There is no server, no database and no SDK. It is Markdown, a little JSON, one optional Python script with no dependencies, and a set of prompts.
 
 ## An agent that remembers, and gets better with you
 
@@ -33,7 +33,7 @@ Most of the value of a personal agent arrives after a few months, once it knows 
 - **Roles.** `memory/agents/ROLES.md` says which agent looks after which kind of work. Every agent reads everything; each acts only on what its role covers.
 - **Asks.** An agent that spots something outside its role leaves an ask for the right agent in its journal. The nightly consolidation lists open asks in `HANDOVER.md`. An ask from an agent is never treated as an instruction from you.
 - **Reviews.** Agents can review each other's work. A review becomes a candidate learning and waits for your yes.
-- **Covering.** A job can name a backup agent. If the owner's run is missing from the activity log at the check time, the backup does that run on its behalf and logs it.
+- **Covering.** A job can name a backup agent. If the owner's run is missing from the activity log at the check time, the backup does that run on its behalf and logs it. This works only if the backup is set up ahead of time with the same connections and the ability to run on a schedule.
 - **Activity log.** Every run is logged as succeeded, failed, skipped or covered. Each month is rolled up into a short summary. See [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
 - **Handover** is the case where one agent takes over another's role, with a draft-only trial first.
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- README and article now say plainly why owning the memory matters (outages, account changes and weak export between assistants), that Baton is a pattern and not a product, and that covering works only if the backup agent is set up ahead of time.
 - The article is now about half as long (about 1,750 words, five figures). Setup steps and detail live in the docs it links to. Figures renumbered to match.
 
 ## 0.4.0 (2026-12-13)

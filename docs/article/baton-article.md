@@ -21,11 +21,13 @@ Repo link: https://github.com/pbhat89/baton (release v0.4.0)
 ![Baton cover: three agents around one notebook](../images/cover.png)
 *Image by Author*
 
-For the last couple of months I have been running a personal agent. It prepares my morning briefing, keeps an eye on things I asked it to watch, and reminds me of what I would otherwise forget. Early on I lost the full history of an earlier assistant after an account change. The preferences and corrections I had given it over weeks were simply gone, and I had to explain myself again to the next one. That was the itch. From then on I asked my agent to keep a private GitHub repository as its handover file: what it knows about me, what it runs, what is still open, updated every night.
+For the last couple of months I have been running a personal agent. It prepares my morning briefing, keeps an eye on things I asked it to watch, and reminds me of what I would otherwise forget. Early on I lost the full history of an earlier assistant after an account change. The preferences and corrections I had given it over weeks were simply gone, and I had to explain myself again to the next one. That was the itch. It does not take a switch of provider either: an outage, a technical issue or a change of account, even with the same provider, can leave you starting from scratch. And moving memory from one assistant to another is still limited. There is no common format, what comes out is a flat list of facts, and the why behind them, the work in progress and the history of the jobs it ran stay behind. From then on I asked my agent to keep a private GitHub repository as its handover file: what it knows about me, what it runs, what is still open, updated every night.
 
 A few weeks later I added a second agent from a different provider, and both now read and write that repository. Two things became clear. The repository was the part I valued most, more than either agent. And it was no longer a handover file: it was a shared diary that every agent works from, each with its own job. So I removed everything personal, fixed the parts that had caused me trouble, and published it as an open template called **Baton**.
 
-I built this for my own use and have run it with two agents. It is a design and a set of files, not a product, and what follows is my personal take basis that experience.
+The difference is ownership. The agents' native memory belongs to each provider. This memory is mine: I manage it myself, from learnings to events to logs, and it stays accessible to me whichever agent is up, down or gone.
+
+I built this for my own use and have run it with two agents. Baton is a pattern, a blueprint you can copy and adapt, not a product, and what follows is my personal take basis that experience.
 
 ## What does the diary look like?
 
@@ -79,7 +81,7 @@ They help each other through notes in the diary. One leaves an **ask** for anoth
 
 A team also covers for each other. Say Dots owns my morning brief and, for whatever technical reason, its run fails one morning. The job can name a backup, Claude Duet, and a time to check, 07:20. At 07:20 Claude Duet looks in the activity log for today's brief. If Dots logged it, nothing happens. If not, Claude Duet claims that one run, sends the brief exactly as the job defines it, logs it as covered on Dots' behalf, and leaves Dots an ask to check its schedule.
 
-Only jobs I gave a backup are covered, and the backup does only what the job already does, to the same people. It is best-effort: if both agents are down, the run is missed, and the next digest says so.
+Only jobs I gave a backup are covered, and the backup does only what the job already does, to the same people. It is best-effort: if both agents are down, the run is missed, and the next digest says so. And it works only if the backup is set up ahead of time, with the same connections and the ability to run on a schedule. An agent cannot take over a job it was never able to run.
 
 ### What gets logged, and how it grows
 
@@ -116,7 +118,7 @@ Three steps, with the details in the [install guide](https://github.com/pbhat89/
 
 ## What I learned
 
-The diary can tell the next agent what a job should do, but I still have to check that it actually runs. Most of the design follows from that. Write it down or lose it, keep a person in the learning loop, and treat "I set it up" and "I saw it run" as different claims.
+The diary can tell the next agent what a job should do, but I still have to check that it actually runs. Most of the design follows from that. Own the memory rather than renting it from one provider, write it down or lose it, keep a person in the learning loop, and treat "I set it up" and "I saw it run" as different claims.
 
 This is what works for me today. Build your own version, and if you find a better way to do any part of it, I would like to hear about it.
 
