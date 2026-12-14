@@ -195,14 +195,26 @@ def loops():
 
 
 # --------------------------------------------------------------------------- 3. team
-def agent(ax, x, y, w, h, initial, name, role, extra):
-    """An agent card with a round monogram badge. The badges are drawn labels, not the
-    providers' own logos."""
+LOGOS = Path(__file__).resolve().parent / "logos"
+
+
+def agent(ax, x, y, w, h, initial, name, role, extra, logo=None):
+    """An agent card with the product's icon, or a plain letter badge if the icon file
+    is missing. Icons belong to their owners; see src/logos/README.md."""
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.8",
                                 fc=WHITE, ec=INK, lw=0.9, zorder=3))
     cx, cy = x + 6, y + h - 6.2
-    ax.add_patch(Circle((cx, cy), 3.4, fc=PAPER, ec=INK, lw=1.0, zorder=4))
-    text(ax, cx, cy - 0.2, initial, size=15, family=SERIF, ha="center", zorder=5)
+    icon = LOGOS / logo if logo else None
+    if icon and icon.exists():
+        xl, yl = ax.get_xlim(), ax.get_ylim()
+        r = 3.8
+        ax.imshow(plt.imread(icon), extent=(cx - r, cx + r, cy - r, cy + r), aspect="auto",
+                  interpolation="lanczos", zorder=5)
+        ax.set_xlim(*xl)
+        ax.set_ylim(*yl)
+    else:
+        ax.add_patch(Circle((cx, cy), 3.4, fc=PAPER, ec=INK, lw=1.0, zorder=4))
+        text(ax, cx, cy - 0.2, initial, size=15, family=SERIF, ha="center", zorder=5)
     text(ax, x + 11.5, cy + 1.8, name, size=11.5, weight="semibold", zorder=5)
     text(ax, x + 11.5, cy - 1.9, role, size=11, family=SERIF, style="italic", color=MUTED,
          zorder=5)
@@ -225,12 +237,14 @@ def team():
         note(ax, 107, y, b, size=10.5, ha="right")
         if i < 4:
             ax.plot([53, 107], [y - 4.25, y - 4.25], color=HAIR, lw=0.6)
-    agents = [(6, 56, "C", "Claude Duet", "coding tasks", "backup for the morning brief"),
-              (6, 32, "D", "Dots", "travel and reminders", "owns the morning brief"),
-              (120, 56, "G", "Grokbot", "shopping and admin", "reviews Dots' reminders"),
-              (120, 32, "M", "Muse", "new, on trial", "shadows a job, draft-only")]
-    for x, y, i, n, r, extra in agents:
-        agent(ax, x, y, 34, 17, i, n, r, extra)
+    agents = [(6, 56, "C", "Claude Duet", "coding tasks", "backup for the morning brief",
+               "claude-duet.png"),
+              (6, 32, "D", "Dots", "travel and reminders", "owns the morning brief", "dots.png"),
+              (120, 56, "G", "Grokbot", "shopping and admin", "reviews Dots' reminders",
+               "grokbot.png"),
+              (120, 32, "M", "Muse", "new, on trial", "shadows a job, draft-only", "muse.png")]
+    for x, y, i, n, r, extra, logo in agents:
+        agent(ax, x, y, 34, 17, i, n, r, extra, logo)
     for yy in (64.5, 40.5):
         path(ax, [(40, yy), (50, yy)])
         path(ax, [(120, yy), (110, yy)])

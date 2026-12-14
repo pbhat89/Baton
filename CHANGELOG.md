@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The several-agents figure (team.png) now shows four example agents, Claude Duet, Dots, Grokbot and Muse, each with a letter badge, and Muse joining on trial as a draft-only shadow. The article text matches.
+- The several-agents figure (team.png) now shows four example agents, Claude Duet, Dots, Grokbot and Muse, each with its product icon (icons in docs/images/src/logos, owned by their makers), and Muse joining on trial as a draft-only shadow. The article text matches.
 - README and article now say plainly why owning the memory matters (outages, account changes and weak export between assistants), that Baton is a pattern and not a product, and that covering works only if the backup agent is set up ahead of time.
 - The article is now about half as long (about 1,750 words, five figures). Setup steps and detail live in the docs it links to. Figures renumbered to match.
 
