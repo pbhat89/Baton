@@ -195,37 +195,53 @@ def loops():
 
 
 # --------------------------------------------------------------------------- 3. team
+def agent(ax, x, y, w, h, initial, name, role, extra):
+    """An agent card with a round monogram badge. The badges are drawn labels, not the
+    providers' own logos."""
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.8",
+                                fc=WHITE, ec=INK, lw=0.9, zorder=3))
+    cx, cy = x + 6, y + h - 6.2
+    ax.add_patch(Circle((cx, cy), 3.4, fc=PAPER, ec=INK, lw=1.0, zorder=4))
+    text(ax, cx, cy - 0.2, initial, size=15, family=SERIF, ha="center", zorder=5)
+    text(ax, x + 11.5, cy + 1.8, name, size=11.5, weight="semibold", zorder=5)
+    text(ax, x + 11.5, cy - 1.9, role, size=11, family=SERIF, style="italic", color=MUTED,
+         zorder=5)
+    text(ax, x + 2.2, y + 3.0, extra, size=8.5, family=MONO, color=MUTED, zorder=5)
+
+
 def team():
-    fig, ax = canvas(16, 9)
+    fig, ax = canvas(16, 10)
     heading(ax, 2, "Several agents, one shared diary",
             "Example roles. Every agent reads everything and acts only on what it owns.")
-    band(ax, 50, 18, 60, 48, "Your private diary")
+    band(ax, 50, 24, 60, 50, "Your private diary")
     rows = [("ROLES.md", "who looks after what"),
             ("JOBS.md", "each job, its owner and its backup"),
             ("Profile, rules, learnings", "shared by every agent"),
             ("Asks and reviews", "notes from one agent to another"),
             ("Activity log", "what ran, failed or was covered")]
     for i, (a, b) in enumerate(rows):
-        y = 57 - i * 8
+        y = 64 - i * 8.5
         text(ax, 53, y, a, size=10.5, weight="semibold")
         note(ax, 107, y, b, size=10.5, ha="right")
         if i < 4:
-            ax.plot([53, 107], [y - 4, y - 4], color=HAIR, lw=0.6)
-    agents = [(6, 50, "Claude Duet", "coding tasks", "backup for the morning brief"),
-              (6, 24, "Dots", "travel and reminders", "owns the morning brief"),
-              (120, 50, "Grokbot", "shopping and admin", "reviews Dots' reminders")]
-    for x, y, n, r, extra in agents:
-        node(ax, x, y, 34, 14, n, r, extra, size=11.5)
-    path(ax, [(40, 57), (50, 57)])
-    path(ax, [(40, 31), (50, 31)])
-    path(ax, [(120, 57), (110, 57)])
-    node(ax, 120, 28, 34, 12, "Review", "a suggested fix to a reminder", size=10.5)
-    node(ax, 120, 8, 34, 12, "Candidate learning", "waits for your yes or no", accent=True,
+            ax.plot([53, 107], [y - 4.25, y - 4.25], color=HAIR, lw=0.6)
+    agents = [(6, 56, "C", "Claude Duet", "coding tasks", "backup for the morning brief"),
+              (6, 32, "D", "Dots", "travel and reminders", "owns the morning brief"),
+              (120, 56, "G", "Grokbot", "shopping and admin", "reviews Dots' reminders"),
+              (120, 32, "M", "Muse", "new, on trial", "shadows a job, draft-only")]
+    for x, y, i, n, r, extra in agents:
+        agent(ax, x, y, 34, 17, i, n, r, extra)
+    for yy in (64.5, 40.5):
+        path(ax, [(40, yy), (50, yy)])
+        path(ax, [(120, yy), (110, yy)])
+    node(ax, 70, 4, 34, 12, "Review", "a suggested fix to a reminder", size=10.5)
+    node(ax, 120, 4, 34, 12, "Candidate learning", "waits for your yes or no", accent=True,
          size=10.5)
-    path(ax, [(120, 34), (110, 34)])
-    path(ax, [(137, 28), (137, 20)])
-    note(ax, 6, 8, "Agents are only as current as how often each one reads the diary.\n"
-         "They coordinate through shared notes, not live.", size=10.5)
+    path(ax, [(87, 16), (87, 24)])
+    path(ax, [(104, 10), (120, 10)])
+    note(ax, 6, 12, "Agents are only as current as how often\n"
+         "each one reads the diary. They coordinate\nthrough shared notes, not live.",
+         size=10.5)
     save(fig, "team.png")
 
 

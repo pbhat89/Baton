@@ -5,7 +5,7 @@ Tags: AI Agents, Personal AI, Agent Memory, Open Source, GitHub, Agentic AI
 Images (all Image by Author, generated with matplotlib; source in the repo at docs/images/src/make_diagrams.py):
   - assets/cover.png, hero
   - assets/architecture.png, the parts of the diary, one line each
-  - assets/team.png, several agents with roles, asks and a review lane
+  - assets/team.png, four agents (Claude Duet, Dots, Grokbot, Muse) with roles, asks and a review lane
   - assets/covering.png, a backup agent covering a missed morning run
   - assets/data-model.png, what the diary stores and how it grows
   More diagrams (learning loop, handover, sync, install) live in the repo's docs.
@@ -67,10 +67,10 @@ One honest caveat on the learning gate. Agents read email and web pages, and any
 
 ## Several agents, one diary
 
-![Several agents with their own roles sharing one diary, with a review lane that waits for my yes](../images/team.png)
+![Four agents, Claude Duet, Dots, Grokbot and Muse, each with its own role, sharing one diary, with a review lane that waits for my yes](../images/team.png)
 *Image by Author*
 
-Once the memory lives outside any one agent, there is no reason to have only one. The setup I am working towards has three, each from a different provider: Claude Duet for coding tasks, Dots as my travel and reminder buddy, and Grokbot for shopping and admin. All three read the same diary, so all three know my rules and what is open. Each acts only on its own kind of work, as set out in a short roles file.
+Once the memory lives outside any one agent, there is no reason to have only one. The setup I am working towards has four, each from a different provider: Claude Duet for coding tasks, Dots as my travel and reminder buddy, Grokbot for shopping and admin, and Muse, which joins on trial and shadows one job in draft-only mode before it gets any of its own. All four read the same diary, so all four know my rules and what is open. Each acts only on its own kind of work, as set out in a short roles file.
 
 They help each other through notes in the diary. One leaves an **ask** for another: `ask @dots: before Friday's fare check, remind Alex to check the loyalty points have credited`. One can **review** another's work, and that review reaches me as a candidate learning I say yes or no to. An ask from an agent is never treated as an instruction from me.
 
